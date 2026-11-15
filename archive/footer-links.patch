@@ -1,0 +1,204 @@
+Home page footer with Contact / Pages link columns, light grey background,
+and the Exploration carousel moved up onto the page (saved 2026-11-14).
+
+To bring it back, from the Portfolio folder:
+  git apply archive/footer-links.patch
+
+--- a/emersonlo_website/index.html
++++ b/emersonlo_website/index.html
+@@ -657,7 +657,7 @@
+ 
+ /* its own, wider side margin — not --gutter, which the hero also
+    uses and needs to stay tight */
+-/* no bottom padding: the closing rule is the section's last line, so
++/* no bottom padding: the rule under Explorations is the section's last line, so
+    the footer's top gap is measured straight from it */
+ .work { padding: clamp(36px, calc(5 * var(--vh)), 72px) clamp(24px, calc(3.4 * var(--vw)), 56px) 0; }
+ 
+@@ -702,7 +702,7 @@
+ 
+ @media (max-width: 640px) { .grid { flex-direction: column; } .col { flex-basis: auto; } }
+ 
+-/* closes off the work section, edge to edge — stands in for the
++/* closes off the work grid, edge to edge, above Explorations — stands in for the
+    footer's own top border, which is removed so the two don't double up */
+ .work__rule { border-top: 1px solid var(--hair); margin-top: 60px; }
+ 
+@@ -854,7 +854,7 @@
+   height: auto;
+   z-index: 0;
+   overflow: hidden;
+-  background: var(--paper);
++  background: #F3F3F1;   /* light grey, so it reads apart from the white page above */
+   color: var(--gray);
+   /* side padding is the same clamp .work uses, so the text and the
+      closing rule start and end exactly where .work__rule does */
+@@ -884,12 +884,16 @@
+   src: url("images/fonts/inter-500-latin.woff2") format("woff2");
+ }
+ 
+-/* Explorations: the label, then one row of large titles, each with its picture
++/* Explorations: the last part of the work section (on the sheet, not in the
++   footer beneath it). The label, then one row of large titles, each with its picture
+    beside it. The row runs past the right edge and scrolls sideways */
+ .foot__ex {
+   position: relative;
+   z-index: 1;
+   padding-top: 26px;
++  /* the rule closing off the carousel */
++  padding-bottom: clamp(28px, calc(2.8 * var(--vw)), 40px);
++  border-bottom: 1px solid var(--hair);
+ }
+ .foot__label { margin: 0 0 22px; }
+ /* STATIC (used when LOOP is false in the script): the row fills the footer, first item on the left margin and the
+@@ -940,8 +944,8 @@
+   from { transform: translate3d(-50%, 0, 0); }
+   to   { transform: translate3d(0, 0, 0); }
+ }
+-/* it only runs while the footer is uncovered (hovering doesn't stop it) */
+-html:not(.foot-live) .foot__track { animation-play-state: paused; }
++/* it only runs while the row is on screen (hovering doesn't stop it) */
++html:not(.ex-live) .foot__track { animation-play-state: paused; }
+ @media (prefers-reduced-motion: reduce) { .foot__track.is-looping { animation: none; } }
+ .foot__title {
+   font-family: "Inter Medium", var(--sans);
+@@ -961,18 +965,40 @@
+ }
+ .foot__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+ 
+-/* the closing rule, with the name on the left and the year on the right */
++/* the footer's links: an eyebrow over each column, the links set
++   like a case study's body text */
++.foot__links {
++  position: relative;
++  z-index: 1;
++  display: flex;
++  flex-wrap: wrap;
++  gap: 28px clamp(56px, calc(7 * var(--vw)), 120px);
++  margin-top: var(--foot-gap);   /* the footer's first block */
++}
++.foot__col { display: flex; flex-direction: column; gap: 6px; }
++.foot__col .sec-head { margin-bottom: 8px; }
++.foot__col a {
++  font-size: 15px;
++  line-height: 1.6;
++  color: var(--ink-soft);
++  text-decoration: none;
++  transition: color .2s ease;
++}
++.foot__col a:hover { color: var(--ink); }
++
++/* the closing line: the name on the left and the year on the right */
+ .foot__base {
+   position: relative;
+   z-index: 1;
+   margin-top: clamp(48px, calc(4.6 * var(--vw)), 68px);
+-  padding-top: 22px;
+-  border-top: 1px solid var(--hair);
+   display: flex;
+   justify-content: space-between;
++  align-items: baseline;
+   font-size: 12.5px;
+   color: var(--ink-soft);
+ }
++/* the name in the case studies' body text style */
++.foot__name { font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
+ 
+ @media (prefers-reduced-motion: reduce) {
+   .reveal { opacity: 1; transform: none; transition: none; }
+@@ -1818,6 +1844,23 @@
+ 
+     <div class="work__rule" aria-hidden="true"></div>
+ 
++    <!-- Explorations: side projects, each a title with a small picture beside it.
++         The pictures are placeholders for now: to add one, put an <img> inside its
++         .foot__thumb (it fills the box). The row drifts left to right and
++         loops (see the script at the bottom). -->
++    <div class="foot__ex">
++      <p class="sec-head foot__label">Exploration</p>
++      <div class="foot__strip">
++        <ul class="foot__track">
++          <li class="foot__item"><span class="foot__title">Cognitive Heuristics</span><span class="foot__thumb" style="--r:1" aria-hidden="true"><img src="images/thumbs/cognitive-heuristics.webp" alt="" loading="lazy" decoding="async"></span></li>
++          <li class="foot__item"><span class="foot__title">Bucolic</span><span class="foot__thumb" style="--r:1" aria-hidden="true"><img src="images/thumbs/bucolic.webp" alt="" loading="lazy" decoding="async"></span></li>
++          <li class="foot__item"><span class="foot__title">Ergonomics</span><span class="foot__thumb" style="--r:1" aria-hidden="true"><img src="images/thumbs/ergonomics.webp" alt="" loading="lazy" decoding="async"></span></li>
++          <li class="foot__item"><span class="foot__title">Game Art</span><span class="foot__thumb" style="--r:1.778" aria-hidden="true"><img src="images/thumbs/game-art.webp" alt="" loading="lazy" decoding="async"></span></li>
++          <li class="foot__item"><span class="foot__title">Watch Craft</span><span class="foot__thumb" style="--r:1.526" aria-hidden="true"><img src="images/thumbs/watch-craft.webp" alt="" loading="lazy" decoding="async"></span></li>
++        </ul>
++      </div>
++    </div>
++
+   </section>
+ 
+ </main>
+@@ -1835,25 +1878,25 @@
+   </div>
+   -->
+ 
+-  <!-- Explorations: side projects, each a title with a small picture beside it.
+-       The pictures are placeholders for now: to add one, put an <img> inside its
+-       .foot__thumb (it fills the box). The row drifts left to right and
+-       loops (see the script at the bottom). -->
+-  <div class="foot__ex">
+-    <p class="sec-head foot__label">Exploration</p>
+-    <div class="foot__strip">
+-      <ul class="foot__track">
+-        <li class="foot__item"><span class="foot__title">Cognitive Heuristics</span><span class="foot__thumb" style="--r:1" aria-hidden="true"><img src="images/thumbs/cognitive-heuristics.webp" alt="" loading="lazy" decoding="async"></span></li>
+-        <li class="foot__item"><span class="foot__title">Bucolic</span><span class="foot__thumb" style="--r:1" aria-hidden="true"><img src="images/thumbs/bucolic.webp" alt="" loading="lazy" decoding="async"></span></li>
+-        <li class="foot__item"><span class="foot__title">Ergonomics</span><span class="foot__thumb" style="--r:1" aria-hidden="true"><img src="images/thumbs/ergonomics.webp" alt="" loading="lazy" decoding="async"></span></li>
+-        <li class="foot__item"><span class="foot__title">Game Art</span><span class="foot__thumb" style="--r:1.778" aria-hidden="true"><img src="images/thumbs/game-art.webp" alt="" loading="lazy" decoding="async"></span></li>
+-        <li class="foot__item"><span class="foot__title">Watch Craft</span><span class="foot__thumb" style="--r:1.526" aria-hidden="true"><img src="images/thumbs/watch-craft.webp" alt="" loading="lazy" decoding="async"></span></li>
+-      </ul>
++  <!-- links: the same places as the nav, in two short columns -->
++  <div class="foot__links">
++    <div class="foot__col">
++      <p class="sec-head">Contact</p>
++      <a href="mailto:emersonrylo@gmail.com">Email</a>
++      <a href="https://www.linkedin.com/in/emerson-lo" target="_blank" rel="noopener">LinkedIn</a>
++      <a href="tel:+13235532435">(323) 553-2435</a>
++    </div>
++    <div class="foot__col">
++      <p class="sec-head">Pages</p>
++      <a href="./">Home</a>
++      <a href="about">About</a>
++      <a href="#">Ideas</a>
++      <a href="https://drive.google.com/file/d/1cuFnkDeGFxUhMmO6HalkI4RZM-2yYmgN/view?usp=sharing" target="_blank" rel="noopener">Resume</a>
+     </div>
+   </div>
+ 
+   <div class="foot__base">
+-    <span>Emerson Lo</span>
++    <span class="foot__name">Emerson Lo</span>
+     <span>&copy; 2026</span>
+   </div>
+ </footer>
+@@ -1971,8 +2014,7 @@
+ 
+   /* Exploration carousel (ON; set LOOP = false for a static row). With LOOP = true
+      it copies the list once so the loop has no seam, sets the speed from
+-     the list's width (~40px a second), and runs only while the footer is uncovered,
+-     i.e. when the page is scrolled to within the footer's height of the end */
++     the list's width (~40px a second), and runs only while the row is on screen */
+   (function () {
+     var LOOP = true;
+     var track = document.querySelector('.foot__track');
+@@ -1994,16 +2036,11 @@
+       track.classList.add('is-looping');
+     }
+     build();
+-    var ticking = false;
+-    function live() {
+-      ticking = false;
+-      var foot = document.querySelector('.foot');
+-      var uncovered = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - (foot ? foot.offsetHeight : 300) - 40;
+-      root.classList.toggle('foot-live', uncovered);
+-    }
+-    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(live); } }, { passive: true });
+     window.addEventListener('resize', function () { track.style.setProperty('--foot-dur', Math.max(20, track.scrollWidth / 2 / 40).toFixed(1) + 's'); });
+-    live();
++    if (!('IntersectionObserver' in window)) { root.classList.add('ex-live'); return; }
++    new IntersectionObserver(function (entries) {
++      root.classList.toggle('ex-live', entries[0].isIntersecting);
++    }).observe(track.parentNode);
+   })();
+ 
+   /* the footer is fixed and sized by its content, but the sheet above
