@@ -517,9 +517,9 @@ a, button, .nv, [role="button"],
 .hero {
   position: relative;
   overflow: hidden;
-  /* the band fills the window except a strip at the bottom, where the top of the
-     case study title peeks in as a cue to scroll */
-  height: calc(100vh - 140px);
+  /* the band fills the window down to just under the title and description (the
+     script at the foot of the page measures --hero-peek), as a cue to scroll */
+  height: calc(100vh - var(--hero-peek, 140px));
   min-height: 460px;
   padding: 0 clamp(30px, 5vw, 78px);
 }
@@ -694,7 +694,7 @@ a, button, .nv, [role="button"],
      own side padding, so the left edge and right edge line up with them */
   max-width: calc(1180px - 2 * clamp(30px, 5vw, 78px));
   margin: 0 auto clamp(40px, 6vh, 64px);
-  padding-top: clamp(56px, 9vh, 96px);
+  padding-top: clamp(28px, 4vh, 40px);   /* the landing band leaves the same space under the description */
   text-align: left;
 }
 
@@ -2336,7 +2336,7 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
   <div class="nav__group nav__links">
     <a class="nv" href="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.5-5.5 7-5.5s6.2 1.9 7 5.5"/></svg><span class="nv__label">About</span></a>
     <a class="nv" href="#"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/></svg><span class="nv__label">Ideas</span></a>
-    <a class="nv" href="https://drive.google.com/file/d/1cuFnkDeGFxUhMmO6HalkI4RZM-2yYmgN/view?usp=sharing" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M6 2.5h8l4 4V21a.5.5 0 01-.5.5h-11A.5.5 0 016 21z"/><path d="M14 2.5V7h4M9 12h6M9 16h6"/></svg><span class="nv__label">Resume</span></a>
+    <a class="nv" href="https://drive.google.com/file/d/1cewUHIuIMPKJt1Ek7TpNF7aHNUQYZh5Q/view?usp=sharing" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M6 2.5h8l4 4V21a.5.5 0 01-.5.5h-11A.5.5 0 016 21z"/><path d="M14 2.5V7h4M9 12h6M9 16h6"/></svg><span class="nv__label">Resume</span></a>
   </div>
 
   <div class="nav__sep"></div>
@@ -2599,6 +2599,28 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
          pointer is still on the arrow */
       setTimeout(function () { if (btn.matches(':hover')) show(); }, 320);
     });
+  })();
+</script>
+
+<script>
+  /* landing band — ends as far under the description as the title is below
+     the picture, so the pair shows on arrival, centred in that strip. Measured rather
+     than fixed, because the description can wrap */
+  (function () {
+    var hero = document.querySelector('.hero');
+    var below = document.querySelector('.intro__lede') || document.querySelector('.intro__title');
+    if (!hero || !below) return;
+    function fit() {
+      /* the same space under the description as above the title, so the pair
+         sits centred in the strip between the picture and the fold */
+      var gap = parseFloat(getComputedStyle(document.querySelector('.meta__intro')).paddingTop) || 32;
+      var peek = below.getBoundingClientRect().bottom - hero.getBoundingClientRect().bottom + gap;
+      document.documentElement.style.setProperty('--hero-peek', Math.round(peek) + 'px');
+    }
+    fit();
+    window.addEventListener('resize', fit);
+    window.addEventListener('load', fit);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   })();
 </script>
 

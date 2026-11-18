@@ -517,7 +517,7 @@ a, button, .nv, [role="button"],
 .hero {
   position: relative;
   overflow: hidden;
-  /* the band fills the window down to just under the case study title (the
+  /* the band fills the window down to just under the title and description (the
      script at the foot of the page measures --hero-peek), as a cue to scroll */
   height: calc(100vh - var(--hero-peek, 140px));
   min-height: 460px;
@@ -694,7 +694,7 @@ a, button, .nv, [role="button"],
      own side padding, so the left edge and right edge line up with them */
   max-width: calc(1180px - 2 * clamp(30px, 5vw, 78px));
   margin: 0 auto clamp(40px, 6vh, 64px);
-  padding-top: clamp(28px, 4vh, 44px);
+  padding-top: clamp(28px, 4vh, 40px);   /* the landing band leaves the same space under the description */
   text-align: left;
 }
 
@@ -705,7 +705,7 @@ a, button, .nv, [role="button"],
   line-height: 1.2;
   letter-spacing: -.005em;
   color: var(--ink);
-  margin: 0 0 6px;
+  margin: 0 0 12px;
 }
 
 .intro__lede {
@@ -736,6 +736,37 @@ a, button, .nv, [role="button"],
 
 /* no story yet: the title block still closes with a rule, like Pikspot's */
 .meta__intro:not(:has(.intro__story)) { border-bottom: 1px solid var(--hair); }
+
+/* the brief: an eyebrow, the question, then a line or two of context.
+   Under the Role / Team details, on the same measure, left-aligned */
+.intro__brief {
+  max-width: calc(1180px - 2 * clamp(30px, 5vw, 78px));
+  margin: clamp(48px, 7vh, 72px) auto 0;
+  text-align: left;
+}
+.brief__label {
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--gray);
+  margin: 0 0 14px;
+}
+.brief__q {
+  font-family: "Inter Medium", var(--sans);
+  font-weight: 500;
+  font-size: 18px;
+  line-height: 1.35;
+  letter-spacing: -.005em;
+  color: var(--ink);
+  margin: 0 0 6px;
+}
+.brief__body {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  margin: 0;
+}
 
 .meta__grid {
   display: grid;
@@ -2345,7 +2376,7 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
   <div class="nav__group nav__links">
     <a class="nv" href="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.5-5.5 7-5.5s6.2 1.9 7 5.5"/></svg><span class="nv__label">About</span></a>
     <a class="nv" href="#"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/></svg><span class="nv__label">Ideas</span></a>
-    <a class="nv" href="https://drive.google.com/file/d/1cuFnkDeGFxUhMmO6HalkI4RZM-2yYmgN/view?usp=sharing" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M6 2.5h8l4 4V21a.5.5 0 01-.5.5h-11A.5.5 0 016 21z"/><path d="M14 2.5V7h4M9 12h6M9 16h6"/></svg><span class="nv__label">Resume</span></a>
+    <a class="nv" href="https://drive.google.com/file/d/1cewUHIuIMPKJt1Ek7TpNF7aHNUQYZh5Q/view?usp=sharing" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M6 2.5h8l4 4V21a.5.5 0 01-.5.5h-11A.5.5 0 016 21z"/><path d="M14 2.5V7h4M9 12h6M9 16h6"/></svg><span class="nv__label">Resume</span></a>
   </div>
 
   <div class="nav__sep"></div>
@@ -2439,6 +2470,13 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
       <p class="meta__value" id="read-time">1 Minute</p>
     </div>
 
+   </div>
+
+   <!-- the brief: what was asked, in a line or two -->
+   <div class="intro__brief">
+     <p class="brief__label">The Brief</p>
+     <p class="brief__q">How do you rebrand a hackathon for its 10th year?</p>
+     <p class="brief__body">10 years. 9 designers. 1 rebrand: a new identity, website and portal for incoming hackers, in time for HackDavis&rsquo;s 10th anniversary. Alongside a few other UI/UX directors, I designed the registration flow and the day-of-event site.</p>
    </div>
   </section>
 
@@ -2624,8 +2662,8 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
 <script>
   /* landing band — the title is centred in the column (the description is
      centred on the same line, so it is centred under the title), and the band
-     ends just under the title, so the whole title shows on arrival but
-     the description stays below the fold. Measured rather than fixed,
+     ends as far under the description as the title is below the picture, so
+     the pair shows on arrival, centred in that strip. Measured rather than fixed,
      because the title can wrap to two lines */
   (function () {
     var hero = document.querySelector('.hero');
@@ -2639,7 +2677,11 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
       r.selectNodeContents(title);
       var indent = Math.max(0, Math.round((title.clientWidth - r.getBoundingClientRect().width) / 2));
       title.style.paddingLeft = indent + 'px';
-      var peek = title.getBoundingClientRect().bottom - hero.getBoundingClientRect().bottom + 12;
+      var below = document.querySelector('.intro__lede') || title;
+      /* the same space under the description as above the title, so the pair
+         sits centred in the strip between the picture and the fold */
+      var gap = parseFloat(getComputedStyle(document.querySelector('.meta__intro')).paddingTop) || 32;
+      var peek = below.getBoundingClientRect().bottom - hero.getBoundingClientRect().bottom + gap;
       document.documentElement.style.setProperty('--hero-peek', Math.round(peek) + 'px');
     }
     fit();
