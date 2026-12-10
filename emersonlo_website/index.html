@@ -1750,6 +1750,16 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
     <div class="grid">
 
       <div class="col">
+        <a class="tile tile--wip" id="scaleslab" href="#">
+          <div class="tile__vis r-short">
+            <iframe class="tile__mock" data-src="ScalesLab/ScalesLab_Card/index.html" title="Scales Lab Architects website walkthrough" aria-hidden="true" tabindex="-1" loading="lazy"></iframe>
+          </div>
+          <div class="tile__meta">
+            <h3 class="tile__title"><span class="tile__name">Scales Lab Architects</span><span class="tile__year">2026</span></h3>
+            <p class="tile__sub">Architecture Studio Website</p>
+          </div>
+        </a>
+
         <a class="tile" id="hackdavis" href="hackdavis">
           <div class="tile__vis r-xshort">
             <div class="tile__art tile__art--hd">
@@ -1760,16 +1770,6 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
           <div class="tile__meta">
             <h3 class="tile__title"><span class="tile__name">HackDavis</span><span class="tile__year">2026</span></h3>
             <p class="tile__sub">Collegiate Hackathon</p>
-          </div>
-        </a>
-
-        <a class="tile tile--wip" id="bitewise" href="#">
-          <div class="tile__vis r-short">
-            <iframe class="tile__mock" data-src="Bitewise/Bitewise_Card/index.html" title="Bitewise app walkthrough" aria-hidden="true" tabindex="-1" loading="lazy"></iframe>
-          </div>
-          <div class="tile__meta">
-            <h3 class="tile__title"><span class="tile__name">Bitewise</span><span class="tile__year">2025</span></h3>
-            <p class="tile__sub">Dietary App</p>
           </div>
         </a>
       </div>
@@ -1807,14 +1807,15 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
           </div>
         </a>
 
-        <!-- a blank card for the next case study; not a link yet -->
-        <div class="tile tile--soon">
-          <div class="tile__vis r-short"></div>
-          <div class="tile__meta">
-            <h3 class="tile__title"><span class="tile__name">Next Project</span></h3>
-            <p class="tile__sub">Coming soon</p>
+        <a class="tile tile--wip" id="bitewise" href="#">
+          <div class="tile__vis r-short">
+            <iframe class="tile__mock" data-src="Bitewise/Bitewise_Card/index.html" title="Bitewise app walkthrough" aria-hidden="true" tabindex="-1" loading="lazy"></iframe>
           </div>
-        </div>
+          <div class="tile__meta">
+            <h3 class="tile__title"><span class="tile__name">Bitewise</span><span class="tile__year">2025</span></h3>
+            <p class="tile__sub">Dietary App</p>
+          </div>
+        </a>
       </div>
 
     </div>
@@ -1846,7 +1847,7 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
     <p class="sec-head foot__label">Exploration</p>
     <div class="foot__strip">
       <ul class="foot__track">
-        <li class="foot__item"><span class="foot__title">Cognitive Heuristics</span><span class="foot__thumb" style="--r:1" aria-hidden="true"><img src="images/thumbs/cognitive-heuristics.webp" alt="" loading="lazy" decoding="async"></span></li>
+        <li class="foot__item"><span class="foot__title">Human Factors</span><span class="foot__thumb" style="--r:1" aria-hidden="true"><img src="images/thumbs/cognitive-heuristics.webp" alt="" loading="lazy" decoding="async"></span></li>
         <li class="foot__item"><span class="foot__title">Bucolic</span><span class="foot__thumb" style="--r:1" aria-hidden="true"><img src="images/thumbs/bucolic.webp" alt="" loading="lazy" decoding="async"></span></li>
         <li class="foot__item"><span class="foot__title">Ergonomics</span><span class="foot__thumb" style="--r:1" aria-hidden="true"><img src="images/thumbs/ergonomics.webp" alt="" loading="lazy" decoding="async"></span></li>
         <li class="foot__item"><span class="foot__title">Game Art</span><span class="foot__thumb" style="--r:1.778" aria-hidden="true"><img src="images/thumbs/game-art.webp" alt="" loading="lazy" decoding="async"></span></li>
@@ -1873,7 +1874,7 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
     tile.addEventListener('mouseleave', function () { v.pause(); });
   });
 
-  /* the card mockups (Pikspot, JVMC, JASS, Bitewise) loop on their own, no hover needed. Each only
+  /* the card mockups (Pikspot, JVMC, JASS, Bitewise, Scales Lab) loop on their own, no hover needed. Each only
      rests while the card is scrolled out of view (nobody can see it, so
      it saves the battery), and stays still if reduced motion is asked for. */
   /* Each mockup redraws itself every frame on the page's own main thread, so
@@ -1912,7 +1913,7 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
   })();
 
   /* The card mockups are iframes running React on this page's own main thread. Loaded
-     at once, all four start up during the intro and the hero's rolling word, which is
+     at once, all five start up during the intro and the hero's rolling word, which is
      what made both stutter. So their src waits until the intro has finished (the
      body loses .is-booting) and the page has faded in, then they load one at a time
      when the browser is idle. */

@@ -331,18 +331,18 @@ html:has(.canvas), html:has(.canvas) body { overflow-x: hidden; overflow-y: visi
 
 /* ============================================================
    HOME: the work cards in one column, in this order:
-   HackDavis, Pikspot, JVMC, Bitewise, JASS, then Next Project.
+   Scales Lab, HackDavis, Pikspot, JVMC, Bitewise, then JASS.
    The three desktop columns dissolve so the cards can be ordered
    one by one.
    ============================================================ */
 .grid { display: flex; flex-direction: column; }
 .grid > .col { display: contents; }
-.grid #hackdavis   { order: 1; }
-.grid #pikspot     { order: 2; }
-.grid #jvmc        { order: 3; }
-.grid #bitewise    { order: 4; }
-.grid #jass        { order: 5; }
-.grid .tile--soon  { order: 6; }
+.grid #scaleslab   { order: 1; }
+.grid #hackdavis   { order: 2; }
+.grid #pikspot     { order: 3; }
+.grid #jvmc        { order: 4; }
+.grid #bitewise    { order: 5; }
+.grid #jass        { order: 6; }
 
 /* ============================================================
    ABOUT: the footer's name-and-year line closes the stacked page.

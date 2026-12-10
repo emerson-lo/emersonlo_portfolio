@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scales Lab Architects mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* same grey as the card, so the stage blends into the tile */
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #F5F5F4; }
+  #stage { position: absolute; left: 50%; top: 50%; width: 1400px; height: 1000px; transform-origin: 50% 50%; }
+  *, *::before, *::after { box-sizing: border-box; }
+
+  /* ── devices (same frames as the JVMC card) ── */
+  /* a little wider apart than JVMC, so the phone never covers the hero headline */
+  .mac { position: absolute; left: 360px; top: 196px; }
+  .mac__lid { position: relative; width: 912px; height: 582px; padding: 16px; border-radius: 22px 22px 6px 6px; background: #0d0d0f; box-shadow: inset 0 0 0 1.5px #3a3a3e; }
+  .mac__screen { position: relative; width: 880px; height: 550px; overflow: hidden; border-radius: 4px; background: #fff; }
+  .mac__cam { position: absolute; left: 437px; top: 5px; width: 38px; height: 6px; border-radius: 3px; background: #222; }
+  .mac__base { position: relative; left: -50px; width: 1012px; height: 20px; border-radius: 2px 2px 14px 14px; background: linear-gradient(#e6e6e8, #b9b9bd 60%, #8e8e93); box-shadow: 0 22px 40px rgba(20,22,20,.22); }
+  .mac__notch { position: absolute; left: 436px; top: 0; width: 140px; height: 7px; border-radius: 0 0 8px 8px; background: linear-gradient(#c4c4c8, #d9d9dc); }
+  .phone { position: absolute; left: 112px; top: 378px; width: 254px; height: 529px; padding: 9px; border-radius: 42px; background: #111; box-shadow: 0 30px 60px rgba(20,22,20,.28), inset 0 0 0 1.5px #3a3a3e; }
+  .phone__screen { position: relative; width: 236px; height: 511px; overflow: hidden; border-radius: 33px; background: #fff; }
+
+  /* ── the Scales Lab site, shared pieces ── */
+  .site { position: absolute; left: 0; top: 0; overflow: hidden; background: #fff; transform-origin: 0 0;
+    font-family: 'Helvetica Neue', Helvetica, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; font-weight: 400; color: rgba(0,0,0,.85); }
+  .site img { display: block; }
+  .page { position: absolute; left: 0; top: 0; width: 100%; will-change: transform; }
+  .hero { position: relative; overflow: hidden; background: #0E0F16; }
+  .slide { position: absolute; inset: 0; opacity: 0; will-change: transform, opacity; }
+  .slide img { width: 100%; height: 100%; object-fit: cover; }
+  .scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14,15,22,.10) 0%, rgba(14,15,22,.28) 55%, rgba(14,15,22,.72) 100%); }
+  .claim h1 { margin: 0; font-family: 'Inter Tight', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-weight: 400; line-height: 1.02; letter-spacing: -.035em; color: #fff; }
+  .blend { display: block; width: fit-content; padding-bottom: .14em; margin-bottom: -.14em;
+    background: linear-gradient(90deg, #fff 0%, #fff 30%, rgba(255,255,255,.74) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+  /* liquid glass without the live blur, which would cost a repaint every frame here */
+  .lg { color: #fff; border-radius: 6px; background: rgba(22,22,22,.34);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(255,255,255,.12), inset 0 0 0 1px rgba(255,255,255,.24), 0 14px 36px rgba(0,0,0,.18); }
+  .lg-light { border-radius: 6px; background: rgba(255,255,255,.86);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.9), inset 0 0 0 1px rgba(255,255,255,.5), 0 1px 2px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.12); }
+  .gh { display: flex; gap: 6px; padding: 8px; }
+  .gh span { display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); }
+  .how { display: inline-flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 500; letter-spacing: .01em; white-space: nowrap; }
+  .how svg { color: #E2382F; }
+  .bar { position: absolute; left: 0; top: 0; width: 100%; z-index: 9; background: rgba(255,255,255,.94); border-bottom: 1px solid rgba(0,0,0,.07); }
+  .eyebrow { margin: 0; font-size: 13px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: #E2382F; }
+  .head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; border-bottom: 1px solid #E6E6E6; }
+  .filters { display: flex; align-items: baseline; }
+  .filters span { position: relative; text-transform: uppercase; letter-spacing: .12em; font-size: 14px; color: rgba(0,0,0,.85); }
+  .filters span.on::after { content: ""; position: absolute; left: -15px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: #E2382F; }
+  .tile { position: relative; display: block; overflow: hidden; break-inside: avoid; border-radius: 6px; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 18px rgba(0,0,0,.05); }
+  .tile img { width: 100%; height: auto; will-change: transform; }
+  .cap { position: absolute; display: flex; flex-direction: column; color: #fff; border-radius: 4px; background: rgba(22,22,22,.34);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 0 0 1px rgba(255,255,255,.24), 0 14px 36px rgba(0,0,0,.18); }
+  .cap b { font-family: 'Inter Tight', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-weight: 400; letter-spacing: -.02em; line-height: 1.15; }
+  .cap i { font-style: normal; text-transform: uppercase; opacity: .85; }
+
+  /* case study overlay */
+  .slac { position: absolute; inset: 0; z-index: 20; visibility: hidden; }
+  .slac__scrim { position: absolute; inset: 0; background: rgba(20,20,20,.5); }
+  .slac__card { position: absolute; background: #fff; overflow: hidden; }
+  .slac__info { display: flex; flex-direction: column; overflow: hidden; }
+  .slac__logo { display: block; flex: none; }
+  .slac__eyebrow { margin: 0; letter-spacing: .14em; text-transform: uppercase; color: #6B6B6B; }
+  .slac__title { margin: 0; font-family: 'Inter Tight', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-weight: 400; line-height: 1.1; letter-spacing: -.03em; }
+  .slac__dl { margin: 0; display: flex; flex-direction: column; }
+  .slac__dl > div { display: flex; flex-direction: column; gap: .2em; padding: .85em 0; border-top: 1px solid #E6E6E6; }
+  .slac__dl > div:last-child { border-bottom: 1px solid #E6E6E6; }
+  .slac__dl dt { font-size: .733em; letter-spacing: .1em; text-transform: uppercase; color: #6B6B6B; }
+  .slac__dl dd { margin: 0; }
+  .slac__copy { display: flex; flex-direction: column; gap: 1.05em; }
+  .slac__copy p { margin: 0; }
+  .slac__copy p:first-child { font-size: 1.267em; line-height: 1.5; font-weight: 300; }
+  .slac__copy p + p { line-height: 1.7; color: #6B6B6B; }
+  .slac__media { overflow: hidden; }
+  .slac__rail { will-change: transform; }
+  .slac__rail img { width: 100%; height: auto; border-radius: 4px; }
+  .slac__x { position: absolute; z-index: 2; display: flex; align-items: center; justify-content: center; color: #000; line-height: 1; will-change: transform; }
+  .flier { position: absolute; z-index: 25; object-fit: cover; transform-origin: 0 0; border-radius: 5px; will-change: transform; visibility: hidden; }
+
+  /* ── desktop: a 1600 × 1000 window, drawn at 0.55 in the laptop ── */
+  .dk { width: 1600px; height: 1000px; transform: scale(.55); }
+  .dk .hero { height: 1000px; }
+  .dk .claim { position: absolute; left: 40px; right: 40px; bottom: 40px; display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; }
+  .dk .claim h1 { font-size: 80px; }
+  .dk .glass { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+  .dk .gh span { width: 40px; height: 40px; }
+  .dk .how { min-height: 46px; padding: 0 22px; }
+  .dk .bar__in { width: 1360px; margin: 0 auto; padding: 18px 40px; display: flex; align-items: center; justify-content: space-between; }
+  .dk .nav { display: flex; align-items: center; gap: 44px; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; line-height: 1; }
+  .dk .social { display: flex; gap: 26px; }
+  .dk .work { width: 1360px; margin: 0 auto; padding: 96px 40px 140px; display: flex; flex-direction: column; gap: 40px; }
+  .dk .head { padding-bottom: 20px; gap: 12px 24px; }
+  .dk .filters { gap: 4px 44px; }
+  .dk .filters span { line-height: 44px; }
+  .grid { display: flex; align-items: flex-start; }
+  .grid .col { flex: 1 1 0; min-width: 0; }
+  .dk .grid { gap: 16px; }
+  .dk .tile { margin: 0 0 16px; }
+  .dk .cap { left: 12px; bottom: 12px; max-width: calc(100% - 24px); padding: 12px 16px; gap: 5px; opacity: 0; transform: translateY(8px); }
+  .dk .cap b { font-size: 22px; }
+  .dk .cap i { font-size: 11px; letter-spacing: .14em; }
+  .dk .slac__card { left: 120px; top: 48px; width: 1360px; height: 904px; padding: 34px; border-radius: 6px; box-shadow: 0 12px 48px rgba(0,0,0,.28);
+    display: grid; grid-template-columns: 360px minmax(0, 1fr); column-gap: 52px; }
+  .dk .slac__info { font-size: 15px; gap: 1.45em; height: 836px; }
+  .dk .slac__logo { width: 96px; }
+  .dk .slac__eyebrow { margin-top: 48px; font-size: .733em; }
+  .dk .slac__title { font-size: 2em; }
+  .dk .slac__copy { margin-top: .4em; }
+  .dk .slac__media { height: 836px; }
+  .dk .slac__rail { display: flex; flex-direction: column; gap: 12px; }
+  .dk .slac__x { top: 48px; right: 64px; width: 40px; height: 40px; font-size: 21px; }
+
+  /* ── phone: a 393 × 852 screen ── */
+  .mb { width: 393px; height: 852px; transform: scale(.6005); }
+  .mb .view { position: absolute; left: 0; top: 54px; width: 393px; height: 798px; overflow: hidden; }
+  .mb .status { position: absolute; left: 0; top: 0; width: 393px; height: 54px; background: #fff; z-index: 30; }
+  .mb .hero { height: 798px; }
+  .mb .claim { position: absolute; left: 20px; right: 20px; bottom: 24px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 16px 12px; }
+  .mb .claim h1 { font-size: 33px; grid-column: 1; grid-row: 1; }
+  .mb .gh { grid-column: 2; grid-row: 1; align-self: end; }
+  .mb .gh span { width: 44px; height: 44px; }
+  .mb .how { grid-column: 1 / -1; grid-row: 2; justify-content: space-between; min-height: 52px; padding: 0 18px; }
+  .mb .bar__in { height: 64px; padding: 10px 19px 10px 20px; display: flex; align-items: center; justify-content: space-between; }
+  .mb .work { padding: 48px 20px 48px; display: flex; flex-direction: column; gap: 16px; }
+  .mb .head { padding-bottom: 8px; }
+  .mb .filters { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; width: 100%; gap: 0 4px; }
+  .mb .filters span { line-height: 44px; padding-left: 11px; font-size: 11.6px; letter-spacing: .04em; }
+  .mb .filters span.on::after { left: 0; }
+  .mb .grid { gap: 8px; }
+  .mb .slide img { object-position: var(--focus, 50%) 50%; }
+  .mb .tile { margin: 0 0 8px; }
+  .mb .cap { left: 4px; bottom: 4px; max-width: calc(100% - 8px); padding: 3px 7px 4px; background: rgba(18,18,18,.6); }
+  .mb .cap b { font-size: 11.4px; line-height: 1.2; letter-spacing: 0; }
+  .mb .cap i { display: none; }
+  .mb .slac__scrim { display: none; }
+  .mb .slac__card { inset: 0; }
+  .mb .slac__sheet { will-change: transform; }
+  .mb .slac__hero { width: 100%; height: auto; }
+  .mb .slac__info { padding: 24px 20px 4px; gap: 20px; font-size: 16px; }
+  .mb .slac__logo { display: none; }
+  .mb .slac__eyebrow { font-size: 11.7px; }
+  .mb .slac__title { font-size: 30px; }
+  .mb .slac__copy { margin-top: 4px; }
+  .mb .slac__copy p:first-child { font-size: 18px; }
+  .mb .slac__x { top: 12px; right: 12px; width: 44px; height: 44px; font-size: 22px; }
+  .mb .flier { border-radius: 0; }
+
+  .cursor { position: absolute; left: 0; top: 0; z-index: 40; transform-origin: 3px 2px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.3)); will-change: transform, opacity; opacity: 0; }
+  .touch { position: absolute; left: 0; top: 0; z-index: 50; width: 48px; height: 48px; border-radius: 24px; background: rgba(255,255,255,.55); border: 2px solid rgba(53,57,53,.3); box-shadow: 0 4px 14px rgba(0,0,0,.22); opacity: 0; will-change: transform, opacity; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="mockup.js"></script>
+</body>
+</html>
