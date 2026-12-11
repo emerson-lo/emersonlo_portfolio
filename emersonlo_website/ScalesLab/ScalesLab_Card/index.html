@@ -13,16 +13,17 @@
   #stage { position: absolute; left: 50%; top: 50%; width: 1400px; height: 1000px; transform-origin: 50% 50%; }
   *, *::before, *::after { box-sizing: border-box; }
 
-  /* ── devices (same frames as the JVMC card) ── */
-  /* a little wider apart than JVMC, so the phone never covers the hero headline */
-  .mac { position: absolute; left: 360px; top: 196px; }
-  .mac__lid { position: relative; width: 912px; height: 582px; padding: 16px; border-radius: 22px 22px 6px 6px; background: #0d0d0f; box-shadow: inset 0 0 0 1.5px #3a3a3e; }
-  .mac__screen { position: relative; width: 880px; height: 550px; overflow: hidden; border-radius: 4px; background: #fff; }
-  .mac__cam { position: absolute; left: 437px; top: 5px; width: 38px; height: 6px; border-radius: 3px; background: #222; }
-  .mac__base { position: relative; left: -50px; width: 1012px; height: 20px; border-radius: 2px 2px 14px 14px; background: linear-gradient(#e6e6e8, #b9b9bd 60%, #8e8e93); box-shadow: 0 22px 40px rgba(20,22,20,.22); }
-  .mac__notch { position: absolute; left: 436px; top: 0; width: 140px; height: 7px; border-radius: 0 0 8px 8px; background: linear-gradient(#c4c4c8, #d9d9dc); }
-  .phone { position: absolute; left: 112px; top: 378px; width: 254px; height: 529px; padding: 9px; border-radius: 42px; background: #111; box-shadow: 0 30px 60px rgba(20,22,20,.28), inset 0 0 0 1.5px #3a3a3e; }
-  .phone__screen { position: relative; width: 236px; height: 511px; overflow: hidden; border-radius: 33px; background: #fff; }
+  /* ── device: one desktop monitor on a stand, centred on the stage ── */
+  /* 1016 wide, so it stays clear of the sides the 13:10 card trims (it shows the middle 1300px) */
+  .mon { position: absolute; left: 192px; top: 105px; width: 1016px; }
+  .mon__frame { position: relative; width: 1016px; height: 646px; padding: 14px; border-radius: 16px; background: #0d0d0f;
+    box-shadow: inset 0 0 0 1.5px #3a3a3e, 0 0 0 3px #cfcfd2; }
+  .mon__screen { position: relative; width: 988px; height: 618px; overflow: hidden; border-radius: 4px; background: #fff; }
+  .mon__neck { width: 150px; height: 128px; margin: 0 auto;
+    background: linear-gradient(90deg, #a6a6aa, #d8d8db 28%, #e8e8ea 50%, #d0d0d3 72%, #9e9ea2);
+    clip-path: polygon(10% 0, 90% 0, 100% 100%, 0 100%); }
+  .mon__foot { width: 340px; height: 16px; margin: 0 auto; border-radius: 3px 3px 10px 10px;
+    background: linear-gradient(#ececee, #c4c4c8 60%, #9a9a9e); box-shadow: 0 18px 32px rgba(20,22,20,.22); }
 
   /* ── the Scales Lab site, shared pieces ── */
   .site { position: absolute; left: 0; top: 0; overflow: hidden; background: #fff; transform-origin: 0 0;
@@ -79,10 +80,14 @@
   .slac__rail { will-change: transform; }
   .slac__rail img { width: 100%; height: auto; border-radius: 4px; }
   .slac__x { position: absolute; z-index: 2; display: flex; align-items: center; justify-content: center; color: #000; line-height: 1; will-change: transform; }
+  /* back-to-top, as on the site: shows once the page has scrolled past 200px */
+  .totop { position: absolute; right: 30px; bottom: 30px; z-index: 8; display: flex; flex-direction: column; align-items: center; gap: 7px;
+    color: #6B6B6B; font-size: 11px; letter-spacing: .14em; line-height: 1; opacity: 0; will-change: transform, opacity; }
+  .totop span { display: block; width: 26px; height: 26px; border: 1.6px solid #E2382F; border-radius: 6px; }
   .flier { position: absolute; z-index: 25; object-fit: cover; transform-origin: 0 0; border-radius: 5px; will-change: transform; visibility: hidden; }
 
-  /* ── desktop: a 1600 × 1000 window, drawn at 0.55 in the laptop ── */
-  .dk { width: 1600px; height: 1000px; transform: scale(.55); }
+  /* ── desktop: a 1600 × 1000 window, drawn at 0.6175 on the monitor ── */
+  .dk { width: 1600px; height: 1000px; transform: scale(.6175); }
   .dk .hero { height: 1000px; }
   .dk .claim { position: absolute; left: 40px; right: 40px; bottom: 40px; display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; }
   .dk .claim h1 { font-size: 80px; }
@@ -114,43 +119,8 @@
   .dk .slac__rail { display: flex; flex-direction: column; gap: 12px; }
   .dk .slac__x { top: 48px; right: 64px; width: 40px; height: 40px; font-size: 21px; }
 
-  /* ── phone: a 393 × 852 screen ── */
-  .mb { width: 393px; height: 852px; transform: scale(.6005); }
-  .mb .view { position: absolute; left: 0; top: 54px; width: 393px; height: 798px; overflow: hidden; }
-  .mb .status { position: absolute; left: 0; top: 0; width: 393px; height: 54px; background: #fff; z-index: 30; }
-  .mb .hero { height: 798px; }
-  .mb .claim { position: absolute; left: 20px; right: 20px; bottom: 24px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 16px 12px; }
-  .mb .claim h1 { font-size: 33px; grid-column: 1; grid-row: 1; }
-  .mb .gh { grid-column: 2; grid-row: 1; align-self: end; }
-  .mb .gh span { width: 44px; height: 44px; }
-  .mb .how { grid-column: 1 / -1; grid-row: 2; justify-content: space-between; min-height: 52px; padding: 0 18px; }
-  .mb .bar__in { height: 64px; padding: 10px 19px 10px 20px; display: flex; align-items: center; justify-content: space-between; }
-  .mb .work { padding: 48px 20px 48px; display: flex; flex-direction: column; gap: 16px; }
-  .mb .head { padding-bottom: 8px; }
-  .mb .filters { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; width: 100%; gap: 0 4px; }
-  .mb .filters span { line-height: 44px; padding-left: 11px; font-size: 11.6px; letter-spacing: .04em; }
-  .mb .filters span.on::after { left: 0; }
-  .mb .grid { gap: 8px; }
-  .mb .slide img { object-position: var(--focus, 50%) 50%; }
-  .mb .tile { margin: 0 0 8px; }
-  .mb .cap { left: 4px; bottom: 4px; max-width: calc(100% - 8px); padding: 3px 7px 4px; background: rgba(18,18,18,.6); }
-  .mb .cap b { font-size: 11.4px; line-height: 1.2; letter-spacing: 0; }
-  .mb .cap i { display: none; }
-  .mb .slac__scrim { display: none; }
-  .mb .slac__card { inset: 0; }
-  .mb .slac__sheet { will-change: transform; }
-  .mb .slac__hero { width: 100%; height: auto; }
-  .mb .slac__info { padding: 24px 20px 4px; gap: 20px; font-size: 16px; }
-  .mb .slac__logo { display: none; }
-  .mb .slac__eyebrow { font-size: 11.7px; }
-  .mb .slac__title { font-size: 30px; }
-  .mb .slac__copy { margin-top: 4px; }
-  .mb .slac__copy p:first-child { font-size: 18px; }
-  .mb .slac__x { top: 12px; right: 12px; width: 44px; height: 44px; font-size: 22px; }
-  .mb .flier { border-radius: 0; }
 
   .cursor { position: absolute; left: 0; top: 0; z-index: 40; transform-origin: 3px 2px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.3)); will-change: transform, opacity; opacity: 0; }
-  .touch { position: absolute; left: 0; top: 0; z-index: 50; width: 48px; height: 48px; border-radius: 24px; background: rgba(255,255,255,.55); border: 2px solid rgba(53,57,53,.3); box-shadow: 0 4px 14px rgba(0,0,0,.22); opacity: 0; will-change: transform, opacity; }
 </style>
 </head>
 <body>

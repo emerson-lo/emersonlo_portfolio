@@ -1,8 +1,8 @@
-/* Scales Lab Architects: MacBook + iPhone mockup for the home page card.
-   The pages are rebuilt from scaleslab-site/index.html (header, hero slideshow,
-   Work grid and the case study overlay) at the site's real sizes: a 1600 x 1000
-   window for the laptop and a 393 x 852 phone. No React here: the markup is
-   built once, and each frame only sets transforms and opacity.
+/* Scales Lab Architects: desktop monitor mockup for the home page card.
+   The page is rebuilt from scaleslab-site/index.html (header, hero slideshow,
+   Work grid and the case study overlay) at the site's real size, a 1600 x 1000
+   window. No React here: the markup is built once, and each frame only sets
+   transforms and opacity.
    Runtime messages are the same as the other cards ({pikspot:'play'|'pause'}),
    so the home page's .tile__mock script drives this one too.
    ?autoplay plays straight away; ?t=<seconds> shows one frame. */
@@ -10,7 +10,6 @@
 
   /* ── timing ─────────────────────────────────────────────────────────── */
   var TOTAL = 10;          // seconds per loop
-  var O = 0.35;            // the phone runs this far behind the laptop
   var OPEN = 0.36, CLOSE = 0.24;   // the site's own overlay durations
 
   var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
@@ -38,7 +37,6 @@
   };
   // fixed columns, so the project the cursor opens sits where the camera can see it
   var DK_COLS = [['logos', 'arcadia', 'holiday', 'dg'], ['pico', 'rye', 'cooffice'], ['prospect', 'furniture', 'robinson', 'duarte']];
-  var MB_COLS = [['logos', 'holiday', 'strathmore', 'rye', 'duarte'], ['pico', 'arcadia', 'prospect', 'cooffice', 'furniture']];
   var FILTERS = ['All', 'Housing', 'Commercial', 'Hospitality', 'Healthcare', 'Institutional'];
   var DETAILS = [['Location', 'Los Angeles, California'], ['Type', 'Mixed-use, Transit Oriented Communities (TOC)'], ['Size', '78,000 SF · 48 units'], ['Status', 'Under construction']];
   var COPY = [
@@ -98,34 +96,16 @@
       '<span class="social">' + ICONS.map(icon).join('') + '</span></nav></div></header>' +
       '<div class="slac"><div class="slac__scrim"></div><div class="slac__card">' + X + info() +
       '<div class="slac__media"><div class="slac__rail"><img class="slac__hero" src="sl/hero-pico.jpg" alt=""><img src="sl/p-south.jpg" alt=""><img src="sl/p-west.jpg" alt=""></div></div></div></div>' +
+      '<div class="totop"><span></span>TOP</div>' +
       '<img class="flier" src="sl/hero-pico.jpg" alt="">' +
       '<svg class="cursor" width="26" height="34" viewBox="0 0 26 34"><path d="M3 2v25l6.5-6 4.3 9.8 4-1.8-4.2-9.6H22z" fill="#000" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>' +
       '</div>';
   }
-  function mobile() {
-    return '<div class="site mb"><div class="view">' +
-      '<div class="page">' + hero() + work(MB_COLS) + '</div>' +
-      '<header class="bar"><div class="bar__in">' + logo(76) +
-      '<svg width="26" height="18" viewBox="0 0 26 18"><path d="M0 1h26M0 9h26M0 17h26" stroke="#000" stroke-opacity=".85" stroke-width="1.6" fill="none"/></svg></div></header>' +
-      '<div class="slac"><div class="slac__card"><div class="slac__sheet"><img class="slac__hero" src="sl/hero-pico.jpg" alt="">' + info() + '</div>' + X + '</div></div>' +
-      '</div>' +
-      '<img class="flier" src="sl/hero-pico.jpg" alt="">' +
-      '<div class="status"><span style="position:absolute;left:50px;top:18px;font:600 17px/1 -apple-system,\'Helvetica Neue\',sans-serif;color:#000">9:41</span>' +
-      '<div style="position:absolute;right:30px;top:21px;display:flex;gap:5px;align-items:flex-end">' +
-      [4, 6, 8, 11].map(function (h) { return '<i style="display:block;width:3px;height:' + h + 'px;border-radius:1px;background:#000"></i>'; }).join('') +
-      '<i style="display:block;width:24px;height:12px;margin-left:4px;border-radius:3.5px;border:1px solid rgba(0,0,0,.4);padding:1.5px"><i style="display:block;width:100%;height:100%;border-radius:2px;background:#000"></i></i></div></div>' +
-      '<div style="position:absolute;left:136px;top:11px;width:121px;height:35px;border-radius:18px;background:#000;z-index:60"></div>' +
-      '<div style="position:absolute;left:130px;bottom:8px;width:134px;height:5px;border-radius:3px;background:#000;z-index:60"></div>' +
-      '<div class="touch"></div>' +
-      '</div>';
-  }
-
   /* ── build ──────────────────────────────────────────────────────────── */
   var stage = document.getElementById('stage');
   stage.innerHTML =
-    '<div class="mac"><div class="mac__lid"><div class="mac__screen">' + desktop() + '</div><div class="mac__cam"></div></div>' +
-    '<div class="mac__base"><div class="mac__notch"></div></div></div>' +
-    '<div class="phone"><div class="phone__screen">' + mobile() + '</div></div>';
+    '<div class="mon"><div class="mon__frame"><div class="mon__screen">' + desktop() + '</div></div>' +
+    '<div class="mon__neck"></div><div class="mon__foot"></div></div>';
 
   function parts(root) {
     var q = function (s) { return root.querySelector(s); };
@@ -134,12 +114,11 @@
       a: q('[data-s="a"]'), b: q('[data-s="b"]'),
       tile: q('.tile[data-k="pico"]'), tileImg: q('.tile[data-k="pico"] img'), cap: q('.tile[data-k="pico"] .cap'),
       slac: q('.slac'), scrim: q('.slac__scrim'), card: q('.slac__card'), hero: q('.slac__hero'),
-      rail: q('.slac__rail') || q('.slac__sheet'), flier: q('.flier'), x: q('.slac__x'),
-      cursor: q('.cursor'), touch: q('.touch')
+      rail: q('.slac__rail'), flier: q('.flier'), x: q('.slac__x'),
+      cursor: q('.cursor'), top: q('.totop')
     };
   }
   var D = parts(stage.querySelector('.dk'));
-  var M = parts(stage.querySelector('.mb'));
 
   // position of el inside anchor, in the site's own (unscaled) pixels
   function offsetIn(el, anchor) {
@@ -160,22 +139,15 @@
   var G = {};
   function measure() {
     fitInfo();
-    var view = M.root.querySelector('.view');
     G.dTile = offsetIn(D.tile, D.page);
     G.dHero = offsetIn(D.hero, D.root);
     G.dX = offsetIn(D.x, D.root);
     G.dScroll = offsetIn(D.work, D.page).y + 96 - D.bar.offsetHeight - 28;
-    G.mTile = offsetIn(M.tile, M.page);
-    G.mHero = offsetIn(M.hero, M.root);
-    G.mX = offsetIn(M.x, M.root);
-    G.mTop = view.offsetTop;
-    G.mScroll = offsetIn(M.work, M.page).y + 48 - M.bar.offsetHeight - 12;
   }
   measure();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { measure(); draw(); });
 
-  /* ── one device's beats ─────────────────────────────────────────────── */
-  // t: this device's own clock (the phone's is shifted by O)
+  /* ── beats ──────────────────────────────────────────────────────────── */
   function heroSlides(P, t) {
     var away = t > 4.2;   // scrolled out of sight: reset to the opening frame for a seamless loop
     var fade = away ? 0 : ease(prog(t, 1.2, 3.0));
@@ -193,7 +165,7 @@
     P.slac.style.visibility = on ? 'visible' : 'hidden';
     if (!on) { P.flier.style.visibility = 'hidden'; return; }
     var inP = prog(t, open, open + 0.25), outP = prog(t, close, close + 0.25);
-    if (P.scrim) P.scrim.style.opacity = outQuint(inP) * (1 - outQuint(outP));
+    P.scrim.style.opacity = outQuint(inP) * (1 - outQuint(outP));
     P.card.style.opacity = outQuint(prog(t, open, open + 0.2)) * (1 - outQuint(prog(t, close, close + 0.2)));
 
     var flying = (t < open + OPEN) || (t >= close && t < close + CLOSE);
@@ -208,12 +180,16 @@
     P.flier.style.transform = 'translate(' + (tileRect.x - to.x) * (1 - p) + 'px,' + (tileRect.y - to.y) * (1 - p) + 'px) scale(' + mix(sx, 1, p) + ',' + mix(sy, 1, p) + ')';
   }
 
-  /* ── laptop ── */
+  /* ── monitor ── */
   var D_CLICK = 4.8, D_OPEN = 4.85, D_X = 7.55, D_CLOSE = 7.6;
-  function laptop(T) {
+  function monitor(T) {
     heroSlides(D, T);
     var sc = scrollAt(T, G.dScroll);
     D.page.style.transform = 'translateY(' + -sc + 'px)';
+    // TOP fades and rises in once the page is 200px down, and goes again on the way back up
+    var tp = clamp((sc - 200) / 160, 0, 1);
+    D.top.style.opacity = tp;
+    D.top.style.transform = 'translateY(' + 8 * (1 - tp) + 'px)';
 
     var tile = { x: G.dTile.x, y: G.dTile.y - sc, w: G.dTile.w, h: G.dTile.h };
     // hover: the photo zooms inside its frame and the caption rises
@@ -242,34 +218,6 @@
     D.x.style.transform = 'scale(' + (1 - 0.03 * press) + ')';
   }
 
-  /* ── phone ── */
-  function phone(T) {
-    var t = ((T - O) % TOTAL + TOTAL) % TOTAL;
-    heroSlides(M, t);
-    var sc = scrollAt(t, G.mScroll);
-    M.page.style.transform = 'translateY(' + -sc + 'px)';
-    var tile = { x: G.mTile.x, y: G.mTile.y - sc + G.mTop, w: G.mTile.w, h: G.mTile.h };
-    var sheet = 300 * inOutQuart(prog(t, 5.75, 6.55)) * (t < 8 ? 1 : 0);
-    M.rail.style.transform = 'translateY(' + -sheet + 'px)';
-    overlay(M, t, tile, G.mHero, sheet, 4.85, 7.6);
-    M.x.style.transform = 'scale(' + (1 - 0.03 * Math.max(0, 1 - Math.abs(t - 7.55) / 0.12)) + ')';
-
-    // a finger: drag down the page, tap the project, swipe the case study, tap close, drag back up
-    var tx = tile.x + tile.w / 2, ty = G.mTile.y - G.mScroll + G.mTop + tile.h / 2;
-    var xX = G.mX.x + G.mX.w / 2, xY = G.mX.y + G.mX.h / 2;
-    var G2 = [
-      [2.6, 3.2, 200, 660, 200, 300], [4.72, 4.9, tx, ty, tx, ty], [5.75, 6.25, 200, 660, 200, 360],
-      [7.45, 7.6, xX, xY, xX, xY], [8.2, 8.8, 200, 280, 200, 660]
-    ];
-    var g = null;
-    for (var i = 0; i < G2.length; i++) if (t >= G2[i][0] - 0.14 && t <= G2[i][1] + 0.16) { g = G2[i]; break; }
-    if (!g) { M.touch.style.opacity = 0; return; }
-    var p = inOutCubic(prog(t, g[0], g[1]));
-    var fade = Math.min(prog(t, g[0] - 0.14, g[0]), 1 - prog(t, g[1], g[1] + 0.16));
-    M.touch.style.opacity = fade;
-    M.touch.style.transform = 'translate(' + (mix(g[2], g[4], p) - 24) + 'px,' + (mix(g[3], g[5], p) - 24) + 'px) scale(' + (t >= g[0] && t <= g[1] ? 0.82 : 1) + ')';
-  }
-
   /* ── runtime ────────────────────────────────────────────────────────── */
   var STAGE_W = 1400, STAGE_H = 1000;
   function fit() {
@@ -280,7 +228,7 @@
   fit();
 
   var clock = 0, last = 0, raf = 0;
-  function draw() { laptop(clock); phone(clock); }
+  function draw() { monitor(clock); }
   function tick(now) {
     if (last) clock = (clock + Math.min(now - last, 100) / 1000) % TOTAL;
     last = now;

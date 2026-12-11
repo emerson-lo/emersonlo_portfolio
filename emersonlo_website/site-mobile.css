@@ -124,11 +124,11 @@
 }
 .nav.nav--sheet .nv__br { display: none; }
 .nav.nav--sheet .nav__links .nv { min-height: 48px; }
-/* set like the hero's headline (the font, grey and glow come from each page) */
+/* the font and weight come from each page: Inter Medium with a light stroke */
 html .nav.nav--sheet .nav__links .nv .nv__label {
   font-size: 32px;
-  letter-spacing: .005em;
-  text-shadow: 0 0 9px rgba(110,113,108,.32);
+  letter-spacing: -.02em;
+  -webkit-text-stroke: .6px currentColor;
 }
 .nav.nav--sheet .nav__links svg,
 .nav.nav--sheet .nv--hint svg { display: none; }
@@ -203,6 +203,10 @@ html:has(.canvas), html:has(.canvas) body { overflow-x: hidden; overflow-y: visi
   will-change: auto;
 }
 .canvas .card::before { inset: -40px -60px; }
+/* the section boxes: drawn inside the card on phones, with the padding moved in,
+   so they stay within the gutter */
+.canvas .card:not(.card--name) { padding: 24px 20px 28px; }
+.canvas .card:not(.card--name)::after { inset: 0; }
 
 /* reading order: name, info, education, travel, things I love, music, philosophy */
 .canvas .card--name   { order: 0; }
