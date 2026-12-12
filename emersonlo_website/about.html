@@ -649,20 +649,10 @@ html, body { overflow: hidden; height: 100%; }
   pointer-events: none;
 }
 .card { isolation: isolate; }
-/* every section but the name sits in a box like the home page's case study
-   cards: the same light grey, 6px corners and a whisper of shadow. The box is
-   drawn outside the card, so the layout inside doesn't move, and it replaces
-   the hairline that used to run along the top. */
-.card:not(.card--name) { border-top: 0; }
-.card:not(.card--name)::after {
-  content: "";
-  position: absolute;
-  inset: -34px -40px -40px;
-  z-index: -1;
-  border-radius: 6px;
-  background: #F5F5F4;
-  box-shadow: 0 0 0 1px rgba(20,22,20,.03), 0 1px 10px rgba(20,22,20,.05);
-  pointer-events: none;
+/* the hairline runs solid from the title's left edge to the far edge of the picture */
+.card:not(.card--name) {
+  border-top: 0;
+  background: linear-gradient(var(--rule), var(--rule)) top / 100% 1px no-repeat;
 }
 
 /* ---- the name, where the page opens ---- */

@@ -96,26 +96,25 @@ body {
 }
 
 /* ============================================================
-   CURSOR — a grey pencil dot in place of the arrow.  Whole feature
+   CURSOR — a coral-red dot in place of the arrow.  Whole feature
    lives in this block; delete it to get the system cursor back.
 
-   The colour is baked into the SVG: a light to dark grey
-   gradient (#D9D9D9 to #767676), the pencil shading of the
-   sword drawing. A data URI can't read a custom property, so
-   to change it, change both.  The pair of numbers after the url
-   is the hotspot — the dot's centre, so the click point sits
-   where the dot appears to be.
+   The colour is baked into the SVG: #F28B82, the coral red of
+   the dot in the LoLogo mark (images/lo-mark.svg). A data URI
+   can't read a custom property, so to change it, change both.
+   The pair of numbers after the url is the hotspot — the dot's
+   centre, so the click point sits where the dot appears to be.
    ============================================================ */
 
 body {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23D9D9D9'/%3E%3Cstop offset='1' stop-color='%23767676'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='7' cy='7' r='5' fill='url(%23g)'/%3E%3C/svg%3E") 7 7, auto;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Ccircle cx='7' cy='7' r='5' fill='%23F28B82'/%3E%3C/svg%3E") 7 7, auto;
 }
 
 /* anything clickable gets a bigger dot, so the hover affordance the
    pointer used to carry isn't lost */
 a, button, .nv, .tile, [role="button"],
 .nav__toggle, .nv--hint {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23D9D9D9'/%3E%3Cstop offset='1' stop-color='%23767676'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='12' cy='12' r='9' fill='url(%23g)'/%3E%3C/svg%3E") 12 12, pointer;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='12' cy='12' r='9' fill='%23F28B82'/%3E%3C/svg%3E") 12 12, pointer;
 }
 
 /* a coarse pointer has no cursor to restyle, and forcing one there
@@ -1754,7 +1753,7 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
     <div class="grid">
 
       <div class="col">
-        <a class="tile tile--wip" id="scaleslab" href="#">
+        <a class="tile" id="scaleslab" href="https://www.scaleslab.com/" target="_blank" rel="noopener">
           <div class="tile__vis r-short">
             <iframe class="tile__mock" data-src="ScalesLab/ScalesLab_Card/index.html" title="Scales Lab Architects website walkthrough" aria-hidden="true" tabindex="-1" loading="lazy"></iframe>
           </div>
@@ -1764,7 +1763,7 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
           </div>
         </a>
 
-        <a class="tile" id="hackdavis" href="hackdavis">
+        <a class="tile" id="hackdavis" href="https://hackdavis.io/about-us" target="_blank" rel="noopener">
           <div class="tile__vis r-xshort">
             <div class="tile__art tile__art--hd">
               <img class="hd__wave" src="images/hackdavis/wave.png" width="1969" height="2651" alt="">
@@ -2250,8 +2249,8 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
 <script>
 /* The hero's two rules (under "Emerson Lo", and under the rotating word) sit
    level with the nav's two rules (under Resume, and above Contact), without
-   touching them. Each row keeps its own spacing above its rule; only where
-   the rows start, and the gap before the second row, change. The hero is
+   touching them. Where the rows start, the gap before the second row, and how
+   that row splits the space around its word, are all set from those rules. The hero is
    scaled to the window and the nav isn't, so this is measured, not set in
    CSS. Runs before the boot sequence measures where the name lands. Phones
    have the nav as a top bar, so the hero keeps its own layout there. */
@@ -2266,7 +2265,7 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
   var phone = window.matchMedia('(max-width: 640px)');
 
   function align() {
-    rows.style.justifyContent = rows.style.paddingTop = row2.style.marginTop = '';
+    rows.style.justifyContent = rows.style.paddingTop = row2.style.marginTop = row2.style.paddingBottom = '';
     if (phone.matches) return;
     rows.style.justifyContent = 'flex-start';
     rows.style.paddingTop = '0px';
@@ -2275,15 +2274,47 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
     var a = seps[0].getBoundingClientRect().bottom;   /* the nav is fixed: these are page positions at the top */
     var b = seps[1].getBoundingClientRect().bottom;
     var pad = (a - top) / z - row1.offsetHeight;
-    var gap = (b - a) / z - row2.offsetHeight;
-    if (pad < 0 || gap < 0) { rows.style.justifyContent = rows.style.paddingTop = ''; return; }
+
+    /* Row 2's band — between the two rules — is a good deal taller than the one
+       line of type in it, and every bit of that slack used to fall ABOVE the
+       word: ~124px over the rotating word against ~38px under it on a 1440x900
+       screen, which left the word sitting about 43px low. Split the slack
+       evenly instead, so the word is centred between the rule above and the
+       rule below. The row's total height is unchanged, so its own rule still
+       lands on the nav's, and row 3 doesn't move. */
+    var cs2 = getComputedStyle(row2);
+    var edge = parseFloat(cs2.borderBottomWidth) || 0;
+    var textH = row2.offsetHeight - parseFloat(cs2.paddingBottom) - edge;
+    var half = ((b - a) / z - textH) / 2;
+    if (pad < 0 || half < edge) { rows.style.justifyContent = rows.style.paddingTop = ''; return; }
     rows.style.paddingTop = pad.toFixed(2) + 'px';
-    row2.style.marginTop = gap.toFixed(2) + 'px';
+    row2.style.marginTop = half.toFixed(2) + 'px';
+    row2.style.paddingBottom = (half - edge).toFixed(2) + 'px';
   }
   align();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(align);
   window.addEventListener('load', align);
   window.addEventListener('resize', align);
+
+  /* Collapsing the rail changes where the second rule sits: the Website group
+     loses the two labels that wrap onto a second line (Joan Viteri Memorial
+     Clinic, Japanese American Student Society), so the group shortens and the
+     rule rises about 17px. The hero has to follow it, and nothing above fires
+     on a toggle. The rail's width animates over .3s and the labels reflow as it
+     goes, so re-align every frame until it has settled. */
+  var nav = document.querySelector('.nav');
+  if (nav) {
+    var until = 0, chasing = false;
+    function chase() {
+      align();
+      if (performance.now() < until) requestAnimationFrame(chase);
+      else chasing = false;
+    }
+    new MutationObserver(function () {
+      until = performance.now() + 460;
+      if (!chasing) { chasing = true; requestAnimationFrame(chase); }
+    }).observe(nav, { attributes: true, attributeFilter: ['class'] });
+  }
 })();
 </script>
 <script>

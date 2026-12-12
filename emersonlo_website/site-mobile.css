@@ -203,10 +203,6 @@ html:has(.canvas), html:has(.canvas) body { overflow-x: hidden; overflow-y: visi
   will-change: auto;
 }
 .canvas .card::before { inset: -40px -60px; }
-/* the section boxes: drawn inside the card on phones, with the padding moved in,
-   so they stay within the gutter */
-.canvas .card:not(.card--name) { padding: 24px 20px 28px; }
-.canvas .card:not(.card--name)::after { inset: 0; }
 
 /* reading order: name, info, education, travel, things I love, music, philosophy */
 .canvas .card--name   { order: 0; }

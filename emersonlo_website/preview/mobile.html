@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mobile previews — emersonlo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --bg: #17181a;
+    --panel: #212326;
+    --line: #34373b;
+    --ink: #e9eaec;
+    --dim: #9a9ea5;
+    --accent: #cfd3d8;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 400 13px/1.45 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ---- toolbar ---- */
+  header {
+    position: sticky; top: 0; z-index: 5;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 18px;
+    padding: 12px 20px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+  }
+  .brand { font-weight: 500; letter-spacing: -0.01em; margin-right: 4px; }
+  .brand span { color: var(--dim); font-weight: 400; }
+
+  .group { display: flex; align-items: center; gap: 8px; }
+  .group > .label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--dim);
+  }
+
+  .tabs { display: flex; gap: 4px; background: #1a1c1e; border: 1px solid var(--line); border-radius: var(--radius); padding: 3px; }
+  .tabs button {
+    appearance: none; border: 0; background: transparent; color: var(--dim);
+    font: inherit; padding: 5px 11px; border-radius: 7px; cursor: pointer;
+    transition: background .15s, color .15s;
+  }
+  .tabs button:hover { color: var(--ink); }
+  .tabs button[aria-pressed="true"] { background: #3a3e44; color: #fff; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips label {
+    display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid var(--line); border-radius: 999px;
+    padding: 4px 10px 4px 8px; cursor: pointer; color: var(--dim);
+    user-select: none; transition: border-color .15s, color .15s;
+  }
+  .chips label:hover { color: var(--ink); border-color: #4a4e55; }
+  .chips input { accent-color: #8d939c; margin: 0; }
+  .chips input:checked + span { color: var(--ink); }
+
+  .zoom { display: flex; align-items: center; gap: 8px; }
+  .zoom input { width: 110px; accent-color: #8d939c; }
+  .zoom output { width: 36px; color: var(--dim); font-variant-numeric: tabular-nums; }
+
+  button.act {
+    appearance: none; background: #2c2f33; color: var(--ink);
+    border: 1px solid var(--line); border-radius: 8px;
+    font: inherit; padding: 6px 12px; cursor: pointer;
+    transition: background .15s;
+  }
+  button.act:hover { background: #383c42; }
+
+  .spacer { flex: 1 1 auto; }
+  .hint { color: var(--dim); font-size: 12px; }
+  .hint code { background: #1a1c1e; border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+
+  /* ---- stage ---- */
+  main {
+    flex: 1 1 auto;
+    overflow: auto;
+    padding: 28px 24px 60px;
+  }
+  .rail {
+    display: flex; align-items: flex-start; gap: 30px;
+    width: max-content; min-width: 100%;
+  }
+
+  .device { flex: 0 0 auto; }
+  .device .cap {
+    display: flex; align-items: baseline; gap: 8px;
+    margin: 0 2px 9px;
+  }
+  .cap .name { font-weight: 500; }
+  .cap .dims { color: var(--dim); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+  .cap a {
+    margin-left: auto; color: var(--dim); text-decoration: none;
+    font-size: 11.5px; border-bottom: 1px solid transparent;
+  }
+  .cap a:hover { color: var(--ink); border-bottom-color: #555; }
+
+  /* the phone shell: scales as a whole so the caption lines up */
+  .shell {
+    position: relative;
+    background: #0b0b0c;
+    border: 1px solid #3c4046;
+    border-radius: 34px;
+    padding: 10px;
+    box-shadow: 0 18px 40px -20px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.03) inset;
+    transform-origin: top left;
+  }
+  .shell.flat { border-radius: 12px; padding: 6px; }
+  .notch {
+    position: absolute; top: 15px; left: 50%; transform: translateX(-50%);
+    width: 86px; height: 22px; background: #0b0b0c; border-radius: 12px;
+    z-index: 2; pointer-events: none;
+  }
+  .shell.flat .notch { display: none; }
+  iframe {
+    display: block; border: 0; background: #fff;
+    border-radius: 25px;
+  }
+  .shell.flat iframe { border-radius: 7px; }
+
+  .empty { color: var(--dim); padding: 40px 4px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">Mobile previews <span>· localhost:8080</span></div>
+
+  <div class="group">
+    <span class="label">Page</span>
+    <div class="tabs" id="pages"></div>
+  </div>
+
+  <div class="group">
+    <span class="label">Devices</span>
+    <div class="chips" id="devices"></div>
+  </div>
+
+  <div class="group zoom">
+    <span class="label">Zoom</span>
+    <input id="zoom" type="range" min="40" max="100" step="5" value="75">
+    <output id="zoomOut">75%</output>
+  </div>
+
+  <button class="act" id="reload">Reload all</button>
+
+  <div class="spacer"></div>
+  <div class="hint">phone layout kicks in at <code>≤ 640px</code></div>
+</header>
+
+<main>
+  <div class="rail" id="rail"></div>
+</main>
+
+<script>
+(function () {
+  var PAGES = [
+    { id: 'index.html',     name: 'Home' },
+    { id: 'about.html',     name: 'About' },
+    { id: 'pikspot.html',   name: 'Pikspot' },
+    { id: 'hackdavis.html', name: 'HackDavis' },
+    { id: 'jvmc.html',      name: 'JVMC' }
+  ];
+
+  var DEVICES = [
+    { id: 'se',    name: 'iPhone SE',      w: 375, h: 667, on: true  },
+    { id: '14',    name: 'iPhone 14/15',   w: 390, h: 844, on: true  },
+    { id: 'max',   name: 'iPhone 16 Pro Max', w: 430, h: 932, on: true },
+    { id: 'pixel', name: 'Pixel 8',        w: 412, h: 915, on: false },
+    { id: 'fold',  name: 'Galaxy Fold (closed)', w: 344, h: 882, on: false, flat: true },
+    { id: 'edge',  name: 'Breakpoint edge', w: 640, h: 900, on: false, flat: true }
+  ];
+
+  var qs = new URLSearchParams(location.search);
+  var state = {
+    page: PAGES.some(function (p) { return p.id === qs.get('page'); }) ? qs.get('page') : 'index.html',
+    zoom: 0.75,
+    on: {}
+  };
+  DEVICES.forEach(function (d) { state.on[d.id] = d.on; });
+
+  var rail = document.getElementById('rail');
+
+  /* ---- page tabs ---- */
+  var tabs = document.getElementById('pages');
+  PAGES.forEach(function (p) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = p.name;
+    b.dataset.page = p.id;
+    b.addEventListener('click', function () {
+      state.page = p.id;
+      syncTabs();
+      render();
+      var u = new URL(location);
+      u.searchParams.set('page', p.id);
+      history.replaceState(null, '', u);
+    });
+    tabs.appendChild(b);
+  });
+  function syncTabs() {
+    tabs.querySelectorAll('button').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.dataset.page === state.page ? 'true' : 'false');
+    });
+  }
+
+  /* ---- device chips ---- */
+  var chips = document.getElementById('devices');
+  DEVICES.forEach(function (d) {
+    var l = document.createElement('label');
+    var i = document.createElement('input');
+    i.type = 'checkbox';
+    i.checked = d.on;
+    var s = document.createElement('span');
+    s.textContent = d.name + ' · ' + d.w;
+    i.addEventListener('change', function () {
+      state.on[d.id] = i.checked;
+      render();
+    });
+    l.appendChild(i); l.appendChild(s);
+    chips.appendChild(l);
+  });
+
+  /* ---- zoom ---- */
+  var zr = document.getElementById('zoom'), zo = document.getElementById('zoomOut');
+  zr.addEventListener('input', function () {
+    state.zoom = zr.value / 100;
+    zo.textContent = zr.value + '%';
+    scaleAll();
+  });
+
+  document.getElementById('reload').addEventListener('click', function () {
+    rail.querySelectorAll('iframe').forEach(function (f) {
+      var src = f.src;
+      f.src = 'about:blank';
+      f.src = src;
+    });
+  });
+
+  /* ---- render ---- */
+  function render() {
+    rail.textContent = '';
+    var any = false;
+    DEVICES.forEach(function (d) {
+      if (!state.on[d.id]) return;
+      any = true;
+
+      var wrap = document.createElement('div');
+      wrap.className = 'device';
+
+      var cap = document.createElement('div');
+      cap.className = 'cap';
+      cap.innerHTML = '<span class="name"></span><span class="dims"></span>';
+      cap.querySelector('.name').textContent = d.name;
+      cap.querySelector('.dims').textContent = d.w + ' × ' + d.h;
+      var open = document.createElement('a');
+      open.href = '../' + state.page;
+      open.target = '_blank';
+      open.rel = 'noopener';
+      open.textContent = 'open ↗';
+      cap.appendChild(open);
+
+      var shell = document.createElement('div');
+      shell.className = 'shell' + (d.flat ? ' flat' : '');
+      var notch = document.createElement('div');
+      notch.className = 'notch';
+      var f = document.createElement('iframe');
+      f.width = d.w; f.height = d.h;
+      f.style.width = d.w + 'px';
+      f.style.height = d.h + 'px';
+      f.src = '../' + state.page;
+      f.title = d.name + ' — ' + state.page;
+      shell.appendChild(notch);
+      shell.appendChild(f);
+
+      wrap.appendChild(cap);
+      wrap.appendChild(shell);
+      rail.appendChild(wrap);
+    });
+
+    if (!any) {
+      var e = document.createElement('div');
+      e.className = 'empty';
+      e.textContent = 'Pick a device above.';
+      rail.appendChild(e);
+    }
+    scaleAll();
+  }
+
+  /* scale the shells, then reserve the scaled footprint so nothing overlaps */
+  function scaleAll() {
+    rail.querySelectorAll('.device').forEach(function (wrap) {
+      var shell = wrap.querySelector('.shell');
+      if (!shell) return;
+      shell.style.transform = 'scale(' + state.zoom + ')';
+      var f = shell.querySelector('iframe');
+      var pad = shell.classList.contains('flat') ? 6 : 10;
+      var w = (f.offsetWidth + pad * 2 + 2) * state.zoom;
+      var h = (f.offsetHeight + pad * 2 + 2) * state.zoom;
+      shell.style.marginRight = (w - (f.offsetWidth + pad * 2 + 2)) + 'px';
+      shell.style.marginBottom = (h - (f.offsetHeight + pad * 2 + 2)) + 'px';
+      wrap.style.width = Math.ceil(w) + 'px';
+    });
+  }
+
+  syncTabs();
+  render();
+})();
+</script>
+</body>
+</html>
