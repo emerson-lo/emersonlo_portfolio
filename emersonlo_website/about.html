@@ -2,6 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+  /* the nav scales down on windows shorter than 880px (laptops), so the whole
+     rail fits and looks as it does on a desktop; same as the home page */
+  (function () {
+    var root = document.documentElement;
+    function fit() {
+      var f = window.innerWidth > 640 ? Math.max(.8, Math.min(1, window.innerHeight / 880)) : 1;
+      root.style.setProperty('--unzoom', String(f));
+    }
+    fit();
+    window.addEventListener('resize', fit);
+  })();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>About</title>
 <link rel="icon" href="images/favicon-32.png" type="image/png" sizes="32x32">
@@ -51,6 +64,7 @@ body {
   position: fixed;
   inset: 0 auto 0 0;
   width: var(--nav-w);
+  zoom: var(--unzoom, 1);   /* fits the rail to short windows (see <head>) */
   background: var(--paper);
   border-right: 1px solid var(--hair);
   /* 32px of air above the mark, matched by the 32px below it */
@@ -287,6 +301,7 @@ body {
 .nav__sep {
   width: 100%;
   height: 1px;
+  flex: none;   /* never squeezed away when the window is shorter than the rail */
   background: var(--hair);
   margin: 20px 0;
 }
@@ -492,6 +507,7 @@ body {
 
 .nav-tip {
   position: fixed;
+  zoom: var(--unzoom, 1);
   z-index: 70;
   translate: -4px -50%;
   padding: 5px 7px;
@@ -532,7 +548,7 @@ html, body { overflow: hidden; height: 100%; }
   top: 0;
   right: 0;
   bottom: 0;
-  left: var(--nav-w);
+  left: calc(var(--nav-w) * var(--unzoom, 1));
   overflow: hidden;
   cursor: grab;
   touch-action: none;          /* the script handles every drag, touch included */
@@ -542,7 +558,7 @@ html, body { overflow: hidden; height: 100%; }
   background: var(--paper, #FFFFFF);   /* the home page's white */
   transition: left .3s cubic-bezier(.22,1,.36,1);
 }
-.nav--open ~ .canvas { left: 228px; }
+.nav--open ~ .canvas { left: calc(228px * var(--unzoom, 1)); }
 .canvas.is-dragging { cursor: grabbing; }
 
 .world { position: absolute; left: 0; top: 0; }
@@ -913,7 +929,7 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
     </span>
     <a class="nv" href="https://www.scaleslab.com/" target="_blank" rel="noopener"><span class="nv__chip c-scaleslab"></span><span class="nv__label">Scales Lab Architects</span></a>
     <a class="nv" href="hackdavis"><span class="nv__chip c-hackdavis"></span><span class="nv__label">HackDavis</span></a>
-    <a class="nv" href="jvmc"><span class="nv__chip c-jvmc"></span><span class="nv__label">Joan Viteri<br class="nv__br"> Memorial Clinic</span></a>
+    <a class="nv" href="./#jvmc"><span class="nv__chip c-jvmc"></span><span class="nv__label">Joan Viteri<br class="nv__br"> Memorial Clinic</span></a>
     <a class="nv" href="./#jass"><span class="nv__chip c-jass"></span><span class="nv__label">Japanese American Student Society</span></a>
   </div>
 

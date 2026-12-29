@@ -37,8 +37,12 @@
       root.style.zoom = z === 1 ? '' : z;
       root.style.setProperty('--vw', z === 1 ? '1vw' : (DESIGN / 100) + 'px');
       root.style.setProperty('--vh', z === 1 ? '1vh' : (window.innerHeight / z / 100) + 'px');
-      /* the nav opts out of the zoom, so it is the same size as on every other page */
-      root.style.setProperty('--unzoom', z === 1 ? '1' : String(1 / z));
+      /* the nav opts out of the zoom, so it is the same size as on every other
+         page. On windows shorter than 880px (laptops) it scales down with the
+         height instead, so the whole rail fits and looks as it does on a desktop.
+         The other pages carry the same line in their <head>. */
+      var navFit = w > PHONE ? Math.max(.8, Math.min(1, window.innerHeight / 880)) : 1;
+      root.style.setProperty('--unzoom', String(navFit / z));
       root.classList.toggle('is-phone', w <= PHONE);
     }
     fit();
@@ -132,7 +136,7 @@ a, button, .nv, .tile, [role="button"],
   position: fixed;
   inset: 0 auto 0 0;
   width: var(--nav-w);
-  zoom: var(--unzoom, 1);   /* cancels the page zoom (see <head>): same size rail on every page */
+  zoom: var(--unzoom, 1);   /* cancels the page zoom and fits the rail to short windows (see <head>) */
   background: var(--paper);
   border-right: 1px solid var(--hair);
   /* 32px of air above the mark, matched by the 32px below it */
@@ -369,6 +373,7 @@ a, button, .nv, .tile, [role="button"],
 .nav__sep {
   width: 100%;
   height: 1px;
+  flex: none;   /* never squeezed away when the window is shorter than the rail */
   background: var(--hair);
   margin: 20px 0;
 }
@@ -1548,7 +1553,7 @@ body.is-handoff .row--name .big { visibility: hidden; }
 .big {
   font-family: var(--mark);
   font-weight: 400;
-  font-size: clamp(54px, calc(7.8 * var(--vw)), 142px);
+  font-size: clamp(54px, calc(9.17 * var(--vw) - 34px), 142px);   /* 142px at 1920 wide, 98px at 1440: the name keeps the same clearance from the sword on a laptop as on a desktop */
   line-height: .86;
   letter-spacing: .005em;
   color: #6E716C;
@@ -1747,7 +1752,7 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
     </span>
     <a class="nv" href="https://www.scaleslab.com/" target="_blank" rel="noopener"><span class="nv__chip c-scaleslab"></span><span class="nv__label">Scales Lab Architects</span></a>
     <a class="nv" href="hackdavis"><span class="nv__chip c-hackdavis"></span><span class="nv__label">HackDavis</span></a>
-    <a class="nv" href="jvmc"><span class="nv__chip c-jvmc"></span><span class="nv__label">Joan Viteri<br class="nv__br"> Memorial Clinic</span></a>
+    <a class="nv" href="#jvmc"><span class="nv__chip c-jvmc"></span><span class="nv__label">Joan Viteri<br class="nv__br"> Memorial Clinic</span></a>
     <a class="nv" href="#jass"><span class="nv__chip c-jass"></span><span class="nv__label">Japanese American Student Society</span></a>
   </div>
 
@@ -1911,7 +1916,7 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
       </div>
 
       <div class="col">
-        <a class="tile tile--wip" id="jvmc" href="jvmc">
+        <a class="tile tile--wip" id="jvmc" href="#">
           <div class="tile__vis r-short">
             <iframe class="tile__mock" data-src="JVMC/JVMC_Card/index.html" title="JVMC website walkthrough" aria-hidden="true" tabindex="-1" loading="lazy"></iframe>
           </div>
@@ -2166,6 +2171,7 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
        anchored to the right edge, so it just gets clipped instead of
        redrawn; afterwards it's released and redraws once at the new
        size (a soft blur, so that single change isn't visible). */
+    function railDiff() { return 156 * (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--unzoom')) || 1); }   /* 228 - 72, at the rail's current scale */
     var metal = document.querySelector('.metal');
     var release = null;
     function freezeMetal() {
@@ -2174,7 +2180,7 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
       /* closing widens the hero by the rail's difference (228 − 72), so
          pin it at the wider, final size up front — that way no strip of
          the hero is ever left uncovered mid-slide */
-      var grow = nav.classList.contains('nav--open') ? 156 : 0;
+      var grow = nav.classList.contains('nav--open') ? railDiff() : 0;
       metal.style.left = 'auto';
       metal.style.width = (metal.offsetWidth + grow) + 'px';
       release = setTimeout(function () {
@@ -2200,7 +2206,7 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
       sign.style.transition = 'none';
       sign.style.left = ''; sign.style.width = ''; sign.style.translate = ''; sign.style.scale = '';
       var W1 = sign.offsetWidth, H = sign.offsetHeight;
-      var W2 = W1 + (nav.classList.contains('nav--open') ? 156 : -156);
+      var W2 = W1 + (nav.classList.contains('nav--open') ? railDiff() : -railDiff());
       var R = 2752 / 1536;
       var SHIFT = (parseFloat(getComputedStyle(sign).getPropertyValue('--sword-shift')) || 0) / 100;   /* the art's sideways shift, in widths */
       var A = -3 * Math.PI / 180, C = Math.cos(A) * 1.2, S = Math.sin(A) * 1.2;
