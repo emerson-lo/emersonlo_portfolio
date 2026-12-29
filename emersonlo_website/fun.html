@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>fun/ideas</title>
+<title>Fun/Ideas</title>
 <link rel="icon" href="images/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="images/favicon-48.png" type="image/png" sizes="48x48">
 <link rel="icon" href="images/favicon-192.png" type="image/png" sizes="192x192">
@@ -14,6 +14,29 @@
 <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400&display=swap" rel="stylesheet">
 <link href="https://api.fontshare.com/v2/css?f%5B%5D=sentient@400,500,700&display=swap" rel="stylesheet">
 <style>
+/* ============================================================
+   CURSOR — a red dot (#E1141E, the cat logo's red) in place of the arrow, matching the home
+   page and the case studies.  Whole feature lives in this block; delete it to get the
+   system cursor back.  The colour is baked into the SVG, since a
+   data URI can't read a custom property.  The pair of numbers
+   after the url is the hotspot — the dot's centre.
+   ============================================================ */
+
+body {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Ccircle cx='7' cy='7' r='5' fill='%23E1141E'/%3E%3C/svg%3E") 7 7, auto;
+}
+
+a, button, .nv, [role="button"],
+.nav__toggle, .nv--hint, .btn {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='12' cy='12' r='9' fill='%23E1141E'/%3E%3C/svg%3E") 12 12, pointer;
+}
+
+@media (pointer: coarse) {
+  body,
+  a, button, .nv, [role="button"],
+  .nav__toggle, .nv--hint, .btn { cursor: auto; }
+}
+
 /* ============================================================
    fun/ideas: a numbered list of side pieces. Carries the same rail
    as the other pages (same tokens, same left edge).
@@ -559,6 +582,164 @@ body {
 @media (hover: hover) and (pointer: fine) {
   .fun__item:hover .fun__cap { color: var(--ink); }
 }
+/* NOW PLAYING: a small card in the bottom right while a piece's track plays.
+   The album cover spins as a record; beside it the title, the artist and a
+   timeline you can click to jump, and a button to stop. It rises in when the
+   music starts and drops away when it stops. */
+.np {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 320px;
+  padding: 10px 12px 10px 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .92);
+  -webkit-backdrop-filter: blur(12px);
+          backdrop-filter: blur(12px);
+  box-shadow: inset 0 0 0 1px #D6D7D3, 0 8px 28px rgba(20, 22, 20, .10);
+  font-family: "Inter Medium", var(--sans);
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity .15s ease-out, transform .15s ease-out;   /* leaving: quick */
+}
+.np.is-on {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition: opacity .22s cubic-bezier(.23, 1, .32, 1), transform .22s cubic-bezier(.23, 1, .32, 1);
+}
+/* the record: black vinyl with fine grooves, the cover as its label */
+.np__disc {
+  position: relative;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background:
+    repeating-radial-gradient(circle, rgba(255,255,255,.07) 0 1px, transparent 1px 3px),
+    radial-gradient(circle, #2A2B29 0 30%, #111 31% 100%);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .25);
+  animation: np-spin 3.2s linear infinite;
+  animation-play-state: paused;
+}
+.np.is-playing .np__disc { animation-play-state: running; }
+.np .np__disc img {
+  position: absolute;
+  inset: 13px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.np__disc::after {   /* the spindle hole */
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  background: #fff;
+}
+@keyframes np-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .np__disc { animation: none; } }
+.np__body { flex: 1; min-width: 0; }
+.np__title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.np__artist { margin: 1px 0 8px; font-size: 11.5px; color: var(--gray); }
+.np__time {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--gray);
+}
+/* the timeline: a thin track with a red fill; the taller invisible area
+   makes it easy to click */
+.np__bar {
+  position: relative;
+  flex: 1;
+  height: 14px;
+  cursor: pointer;
+}
+.np__bar::before,
+.np__fill {
+  position: absolute;
+  left: 0;
+  top: 6px;
+  height: 2px;
+  border-radius: 2px;
+}
+.np__bar::before { content: ""; right: 0; background: #E4E5E2; }
+.np__fill { width: 100%; background: #E1141E; transform-origin: left; transform: scaleX(0); }
+.np__stop {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: #F1F1EF;
+  color: var(--ink);
+  transition: background-color .15s ease, transform .16s ease-out;
+}
+.np__stop:active { transform: scale(.94); }
+@media (hover: hover) and (pointer: fine) {
+  .np__stop:hover { background: #E6E6E3; }
+}
+.np__stop svg { grid-area: 1 / 1; width: 12px; height: 12px; }
+.np__i-play { display: none; }
+.np.is-blocked .np__i-play { display: block; }   /* sound not allowed yet: the button starts it */
+.np.is-blocked .np__i-stop { display: none; }
+/* MUSIC ON / OFF: stays in the top right while the page scrolls. Off mutes the
+   sound only: hovering a piece still brings up the card, with the record
+   turning and the timeline running. Hidden on touch screens,
+   where there is no hover music. */
+.mute {
+  position: fixed;
+  top: 20px;
+  right: 40px;
+  z-index: 81;
+  display: none;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 13px 0 11px;
+  border: 0;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .92);
+  -webkit-backdrop-filter: blur(12px);
+          backdrop-filter: blur(12px);
+  box-shadow: inset 0 0 0 1px #D6D7D3;
+  font: 500 12px/1 "Inter Medium", var(--sans);
+  color: var(--ink);
+  transition: background-color .15s ease, transform .16s ease-out;
+}
+.mute:active { transform: scale(.97); }
+.mute svg { flex: none; width: 15px; height: 15px; }
+.mute__label { min-width: 52px; text-align: left; }   /* same width for On and Off */
+.mute__x, .mute.is-off .mute__waves { display: none; }
+.mute.is-off .mute__x { display: inline; }
+.mute.is-off { color: #6B6D69; }
+@media (hover: hover) and (pointer: fine) {
+  .mute { display: inline-flex; }
+  .mute:hover { background: #F1F1EF; }
+}
 </style>
 <style>
 /* the nav names (projects and contacts) in Inter Medium, like the work
@@ -641,27 +822,27 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
 <main class="main fun" aria-label="fun/ideas">
   <!-- one figure per piece, in order; the script deals them into columns -->
   <div class="fun__grid">
-    <figure class="fun__item" data-col="1">
+    <figure class="fun__item" data-col="1" data-audio="audio/8am-in-charlotte.mp3" data-cover="audio/8am-in-charlotte-cover.webp" data-track="8am in Charlotte" data-artist="Drake">
       <figcaption class="fun__cap"><span>01.</span><span>Overlooked</span></figcaption>
       <img src="images/fun/overlooked.webp" width="1904" height="1270" alt="Overlooked: a teal poster of a figure fallen in the corner of a cracked room, with a pale glowing shape reaching across the wall" decoding="async">
     </figure>
-    <figure class="fun__item" data-col="1">
+    <figure class="fun__item" data-col="1" data-audio="audio/bibo-no-aozora.mp3" data-cover="audio/bibo-no-aozora-cover.webp" data-track="Bibo No Aozora" data-artist="Ryuichi Sakamoto" data-volume=".42">
       <figcaption class="fun__cap"><span>02.</span><span>Water</span></figcaption>
       <img src="images/fun/water.webp" width="1600" height="1300" alt="Water: Monet’s water lilies cut into blue panels, with glimpses of a watching face and a figure in shadow below" loading="lazy" decoding="async">
     </figure>
-    <figure class="fun__item" data-col="2">
+    <figure class="fun__item" data-col="2" data-audio="audio/project-x.mp3" data-cover="audio/project-x-cover.webp" data-track="project x" data-artist="halfadedd">
       <figcaption class="fun__cap"><span>03.</span><span>Project X</span></figcaption>
       <img src="images/fun/project-x.webp" width="1236" height="1216" alt="Project X: a face seen through star-shaped cutouts in purple, above blurred hands covered in flag patterns" loading="lazy" decoding="async">
     </figure>
-    <figure class="fun__item" data-col="2">
+    <figure class="fun__item" data-col="2" data-audio="audio/entombed.mp3" data-cover="audio/entombed-cover.webp" data-track="Entombed" data-artist="Deftones">
       <figcaption class="fun__cap"><span>04.</span><span>Resident Evil Requiem</span></figcaption>
       <img src="images/fun/resident-evil-requiem.webp" width="1590" height="2238" alt="Resident Evil Requiem: a black and white poster of Leon S. Kennedy inside a ring of barbed wire, with “Raccoon City awaits”" loading="lazy" decoding="async">
     </figure>
-    <figure class="fun__item" data-col="3">
+    <figure class="fun__item" data-col="3" data-audio="audio/divino.mp3" data-cover="audio/divino-cover.webp" data-track="##DIVINO" data-artist="idkwhyy" data-start="20">
       <figcaption class="fun__cap"><span>05.</span><span>Huh?</span></figcaption>
       <img src="images/fun/huh.webp" width="1000" height="1838" alt="Huh?: three shrugging figures on a mountaintop, shown twice, as dotted silhouettes on red and as solid red cut-outs over a black and white photo" loading="lazy" decoding="async">
     </figure>
-    <figure class="fun__item" data-col="1">
+    <figure class="fun__item" data-col="1" data-audio="audio/500-ounces.mp3" data-cover="audio/500-ounces-cover.webp" data-track="$500 Ounces" data-artist="Westside Gunn">
       <figcaption class="fun__cap"><span>06.</span><span>Faroe Islands</span></figcaption>
       <img src="images/fun/faroe-islands.webp" width="1400" height="1468" alt="Faroe Islands: a glowing white figure seated on a stool in a green valley under storm clouds, behind a large see-through embossed letter, with the coordinates 62°00′N, 06°47′W" loading="lazy" decoding="async">
     </figure>
@@ -750,7 +931,155 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
   })();
 </script>
 
+<!-- Music on/off (see MUSIC ON / OFF in the CSS); also has to stay above the script -->
+<button class="mute" type="button" aria-label="Hover music" aria-pressed="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6.2v3.6h2.3L7.6 12.6V3.4L4.3 6.2z" fill="currentColor"/><path class="mute__waves" d="M10.2 6a3 3 0 010 4M12.2 4.2a5.6 5.6 0 010 7.6"/><path class="mute__x" d="M10.4 6.2l3.6 3.6M14 6.2l-3.6 3.6"/></svg><span class="mute__label">Music on</span></button>
+
+<!-- NOW PLAYING card (see NOW PLAYING in the CSS). It has to stay above the
+     script below, which looks it up as the page loads. -->
+<div class="np" role="region" aria-label="Now playing" aria-hidden="true">
+  <div class="np__disc" aria-hidden="true"><img alt=""></div>
+  <div class="np__body">
+    <p class="np__title"></p>
+    <p class="np__artist"></p>
+    <div class="np__time">
+      <span class="np__cur">0:00</span>
+      <div class="np__bar" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="-1"><span class="np__fill"></span></div>
+      <span class="np__dur">0:00</span>
+    </div>
+  </div>
+  <button class="np__stop" type="button" aria-label="Stop music" tabindex="-1"><svg class="np__i-stop" viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="9" height="9" rx="1.5" fill="currentColor"/></svg><svg class="np__i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8a.6.6 0 00.92.5l6.9-4.4a.6.6 0 000-1L3.92 1.1A.6.6 0 003 1.6z" fill="currentColor"/></svg></button>
+</div>
+
 <script>
+  /* fun/ideas: a piece with data-audio plays its track while the pointer is on
+     it (fading in) and shows the NOW PLAYING card in the bottom right. When
+     the pointer leaves, the music fades out and pauses; the next hover carries
+     on from there. The card itself lingers a moment (LINGER) so the pointer can
+     get to it, and being on the card counts as hovering: the music resumes. The stop button ends it early and rewinds. Nothing is
+     downloaded until the first hover. Browsers only allow sound once the
+     visitor has clicked somewhere on the page; before that the card still
+     rises, with a play button (clicking the piece works too). Mouse and
+     trackpad only. */
+  (function () {
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    var np = document.querySelector('.np');
+    if (!np) return;
+    var disc = np.querySelector('.np__disc img'), title = np.querySelector('.np__title'),
+        artist = np.querySelector('.np__artist'), cur = np.querySelector('.np__cur'),
+        dur = np.querySelector('.np__dur'), bar = np.querySelector('.np__bar'),
+        fill = np.querySelector('.np__fill'), stop = np.querySelector('.np__stop');
+    var VOLUME = .15, FADE = 400, LINGER = 1500;   /* loudness from 0 to 1; the fade and the card's wait, in ms */
+    var audio = null, src = '', raf = 0, tick = 0, last = null, wanted = false, wait = 0, from0 = 0;   /* from0: where the song begins, in seconds (data-start) */
+    function fmt(t) { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
+    function fadeTo(target, done) {
+      cancelAnimationFrame(raf);
+      var from = audio.volume, t0 = performance.now();
+      (function step(now) {
+        var k = Math.max(0, Math.min(1, (now - t0) / FADE));   /* a frame can be stamped slightly before t0 */
+        audio.volume = from + (target - from) * k;
+        if (k < 1) raf = requestAnimationFrame(step); else if (done) done();
+      })(t0);
+    }
+    function draw() {
+      if (!audio) return;
+      var d = audio.duration || 0, p = d ? audio.currentTime / d : 0;
+      fill.style.transform = 'scaleX(' + p + ')';
+      cur.textContent = fmt(audio.currentTime);
+      dur.textContent = fmt(d);
+      bar.setAttribute('aria-valuenow', Math.round(p * 100));
+      tick = requestAnimationFrame(draw);
+    }
+    function show(on) {
+      np.classList.toggle('is-on', on);
+      np.setAttribute('aria-hidden', on ? 'false' : 'true');
+      bar.tabIndex = stop.tabIndex = on ? 0 : -1;
+    }
+    function blocked(on) {
+      np.classList.toggle('is-blocked', on);
+      stop.setAttribute('aria-label', on ? 'Play music' : 'Stop music');
+    }
+    function halt(rewind, linger) {
+      wanted = false;
+      clearTimeout(wait);
+      if (!audio) return;
+      if (linger) wait = setTimeout(function () { show(false); }, LINGER); else show(false);
+      fadeTo(0, function () { audio.pause(); if (rewind) audio.currentTime = from0; cancelAnimationFrame(tick); });
+    }
+    /* the Music on/off button; the choice is remembered for the next visit */
+    var mute = document.querySelector('.mute'), muted = false;
+    try { muted = localStorage.getItem('fun-music') === 'off'; } catch (e) {}
+    function setMuted(off) {
+      muted = off;
+      mute.classList.toggle('is-off', off);
+      mute.setAttribute('aria-pressed', off ? 'false' : 'true');
+      mute.querySelector('.mute__label').textContent = off ? 'Music off' : 'Music on';
+      if (audio) audio.muted = off;
+    }
+    setMuted(muted);
+    mute.addEventListener('click', function () {
+      setMuted(!muted);
+      try { localStorage.setItem('fun-music', muted ? 'off' : 'on'); } catch (e) {}
+    });
+    function start(it) {
+      var file = it.getAttribute('data-audio');
+      var on = wanted;   /* false while a leave is still fading out, so coming back mid-fade picks the music up again */
+      wanted = true;
+      clearTimeout(wait);
+      if (on && audio && src === file && !audio.paused) return;   /* already playing this one */
+      if (!audio || src !== file) {
+        if (audio) audio.pause();
+        np.classList.remove('is-playing');
+        var a = audio = new Audio(file);   /* events from a song that has been switched away from are ignored */
+        src = file;
+        from0 = +it.getAttribute('data-start') || 0;
+        audio.volume = 0;
+        audio.muted = muted;
+        audio.addEventListener('playing', function () { if (a !== audio) return; np.classList.add('is-playing'); blocked(false); if (wanted) show(true); cancelAnimationFrame(tick); draw(); });
+        audio.addEventListener('pause', function () { if (a === audio) np.classList.remove('is-playing'); });
+        audio.addEventListener('ended', function () { if (a === audio) halt(true); });
+        audio.addEventListener('loadedmetadata', function () { if (a !== audio) return; if (from0) audio.currentTime = from0; dur.textContent = fmt(audio.duration); });
+        disc.src = it.getAttribute('data-cover') || '';
+        title.textContent = it.getAttribute('data-track') || '';
+        artist.textContent = it.getAttribute('data-artist') || '';
+      }
+      fadeTo(+it.getAttribute('data-volume') || VOLUME);   /* data-volume: for a song recorded quieter than the rest */
+      show(true);
+      var mine = audio, p = audio.play();
+      if (p && p.catch) p.catch(function (e) {
+        if (mine !== audio) return;
+        if (e.name === 'NotAllowedError') blocked(true);   /* no click on the page yet */
+        else if (e.name !== 'AbortError') halt();     /* the file is missing or broken */
+      });
+    }
+    function leave() { if (wanted) halt(false, true); }
+    np.addEventListener('mouseenter', function () { if (last) start(last); });
+    np.addEventListener('mouseleave', leave);
+    document.querySelectorAll('.fun__item[data-audio]').forEach(function (it) {
+      it.addEventListener('mouseenter', function () { last = it; start(it); });
+      it.addEventListener('mouseleave', leave);
+      it.addEventListener('click', function () { last = it; start(it); });
+    });
+    stop.addEventListener('click', function () {
+      if (np.classList.contains('is-blocked')) start(last); else halt(true);
+    });
+    function seek(e) {
+      if (!audio || !audio.duration) return;
+      var r = bar.getBoundingClientRect();
+      audio.currentTime = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * audio.duration;
+    }
+    bar.addEventListener('pointerdown', function (e) {
+      seek(e);
+      bar.setPointerCapture(e.pointerId);
+      bar.addEventListener('pointermove', seek);
+      bar.addEventListener('pointerup', function up() { bar.removeEventListener('pointermove', seek); bar.removeEventListener('pointerup', up); });
+    });
+    bar.addEventListener('keydown', function (e) {
+      if (!audio || !audio.duration) return;
+      if (e.key === 'ArrowRight') audio.currentTime = Math.min(audio.duration, audio.currentTime + 5);
+      if (e.key === 'ArrowLeft') audio.currentTime = Math.max(0, audio.currentTime - 5);
+    });
+  })();
+
   /* fun/ideas: offset bento. Pieces are dealt in order to whichever column
      is shortest so far (counting the offset), so the columns end close
      together. Three columns on wide screens, two on narrower ones. */

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>About Emerson Lo</title>
+<title>About</title>
 <link rel="icon" href="images/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="images/favicon-48.png" type="image/png" sizes="48x48">
 <link rel="icon" href="images/favicon-192.png" type="image/png" sizes="192x192">
@@ -549,47 +549,92 @@ html, body { overflow: hidden; height: 100%; }
 .tile { position: absolute; left: 0; top: 0; }
 .world .card { will-change: transform; }
 
+/* GRID: pale lines ruled across the wall, behind the lilies and the sections.
+   The sheet is one square bigger than the window on every side and the script
+   slides it with the board, looping every square, so it never runs out. The
+   script reads --cell, so change the square size here only. */
+.canvas__grid {
+  --cell: 80px;
+  position: absolute;
+  inset: calc(-1 * var(--cell));
+  background-image:
+    linear-gradient(to right, #ECEDEA 1px, transparent 1px),
+    linear-gradient(to bottom, #ECEDEA 1px, transparent 1px);
+  background-size: var(--cell) var(--cell);
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* LILIES: the home page's pencil lilies, fainter and slower, falling down the
+   wall behind everything. They stay with the window, not the board, so there
+   are always a few in view wherever you drag; the framed pictures cover them
+   as they pass. Each one sets its own column (--x), size (--s), lightness
+   (--o), fall time (--t), sway time (--sw) and a negative delay (--d). */
+.lilies { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.lily {
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  width: var(--s);
+  opacity: var(--o, .3);
+  transform: translate3d(0, -130%, 0);
+  animation: lily-fall var(--t, 30s) linear var(--d, 0s) infinite;
+  will-change: transform;
+}
+.lily img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: blur(1.4px);   /* a little out of focus, so they sit further back than the sections */
+  animation: lily-sway var(--sw, 6s) ease-in-out var(--d, 0s) infinite alternate;
+  will-change: transform;
+}
+@keyframes lily-fall {
+  from { transform: translate3d(0, -130%, 0); }
+  to   { transform: translate3d(0, calc(100vh + 40px), 0); }
+}
+@keyframes lily-sway {
+  from { transform: translateX(calc(var(--s) * -.45)) rotate(-24deg); }
+  to   { transform: translateX(calc(var(--s) * .45)) rotate(30deg); }
+}
+/* reduced motion: scattered and still */
+@media (prefers-reduced-motion: reduce) {
+  .lily, .lily img { animation: none; }
+  .lily { transform: translate3d(0, var(--rest, 30vh), 0) rotate(var(--rot, 0deg)); }
+}
+
 .sr-only {
   position: absolute; width: 1px; height: 1px; overflow: hidden;
   clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
 }
 
-/* ---- a card: hairline, eyebrow, then text and (usually) a picture ---- */
+/* ---- GALLERY WALL: every section is an exhibit hung on the white wall. No
+   box around it: a large title in the name's serif, framed pictures (FRAMES,
+   below), and captions under them like museum labels. ---- */
 .card {
   position: absolute;
   left: calc(var(--x) * 1px);
   top: calc(var(--y) * 1px);
   width: calc(var(--w) * 1px);
-  border-top: 1px solid var(--hair);
-  padding-top: 22px;
 }
-/* eyebrow style, as in PRODUCT / WEBSITE / CONTACT */
-.card__eyebrow {
-  margin: 0 0 34px;
-  font-size: 11.5px;
-  font-weight: 500;
-  letter-spacing: .2em;
-  text-transform: uppercase;
-  color: var(--gray);
+.card__room {
+  margin: 0 0 30px;
+  font-family: var(--mark);
+  font-weight: 400;
+  font-size: 44px;
+  line-height: 1.05;
+  letter-spacing: 0;
+  color: #6E716C;
 }
 .card__body { display: flex; flex-direction: column; gap: 22px; }
 /* picture on the right (default side card), on the left (--flip) or on top (--stack) */
 .card--side .card__body { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; align-items: center; }
-/* every section: its eyebrow (and any short text) sits in a column beside the
-   pictures, level with their top, under a hairline that spans both */
 .card__split { display: grid; grid-template-columns: max-content 1fr; column-gap: 44px; align-items: start; }
 .card--flip .card__fig { order: -1; }
 /* Education: the text, then the picture beside it */
 .card--edu .card__body { grid-template-columns: max-content 400px; align-items: start; }
-/* like the Athens picture, mirrored: the side fog runs on a slant, deep toward
-   the bottom right and light at the top right */
-.card--edu .card__fig img {
-  -webkit-mask-image: linear-gradient(to bottom, #000 74%, transparent 100%), linear-gradient(to top left, transparent 0%, #000 22%);
-  mask-image: linear-gradient(to bottom, #000 74%, transparent 100%), linear-gradient(to top left, transparent 0%, #000 22%);
-}
-/* Info: a smaller picture on the left; the eyebrow sits beside it, level with
-   its top, and the hairline runs from the picture's left edge across */
-.card--info .card__body { grid-template-columns: 300px 1fr; align-items: start; }
+/* Info: a smaller picture on the left */
+.card--info .card__body { grid-template-columns: 300px 1fr; align-items: center; }   /* the picture sits level with the middle of the text */
 .card--stack .card__fig { order: -1; }
 
 .card__title {
@@ -618,53 +663,34 @@ html, body { overflow: hidden; height: 100%; }
 .card__copy a:hover, .card__link:hover { text-decoration-color: currentColor; }
 .card__link { display: inline-block; margin-top: 16px; font-size: 15px; }
 
+/* FRAMES: a thin graphite frame, a white mat, then the picture, crisp to its
+   edges, with a soft shadow where it hangs off the wall. All on the <img>
+   itself (border = frame, padding = mat), so a new picture needs no extra markup. */
 .card__fig { margin: 0; }
-.card__fig img {
+.card__fig img,
+.name__pic img {
   display: block;
+  box-sizing: border-box;
   width: 100%;
   height: auto;
   aspect-ratio: var(--ar, auto);
   object-fit: cover;
-  border-radius: 6px;
+  padding: var(--mat, 14px);
+  border: 1px solid #6E716C;
+  background: #fff;
+  box-shadow: inset 0 0 5px rgba(20, 22, 20, .16), 0 1px 2px rgba(20, 22, 20, .12), 0 14px 26px -8px rgba(20, 22, 20, .20);
   -webkit-user-drag: none;
   pointer-events: none;
-  /* fog: the picture melts into the mist at its foot and outer edge */
-  -webkit-mask-image: linear-gradient(to bottom, #000 52%, transparent 100%), linear-gradient(var(--fog-side, to left), #000 70%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to bottom, #000 52%, transparent 100%), linear-gradient(var(--fog-side, to left), #000 70%, transparent 100%);
-  mask-composite: intersect;
+  /* a pale grey wash over every photo, closer to the pencil drawings; the
+     true colours come back while the pointer is on it */
+  filter: grayscale(.5) contrast(.82) brightness(1.1);
+  transition: filter .25s ease;
 }
-/* side pictures fade toward the outside, away from their text */
-.card--side .card__fig { --fog-side: to right; }
-.card--flip .card__fig { --fog-side: to left; }
-.card--stack .card__fig { --fog-side: to left; }
-
-/* ---- fog: a soft white mist behind every card, so text and pictures sit in
-   a pocket of light on the pale canvas (as on Ethan Chng's about page).
-   A painted gradient, not a blur filter, so panning stays cheap. ---- */
-.card::before {
-  content: "";
-  position: absolute;
-  inset: -110px -130px;
-  z-index: -1;
-  background: radial-gradient(closest-side, #fff 45%, rgba(255,255,255,.75) 68%, rgba(255,255,255,0) 100%);
-  pointer-events: none;
+@media (hover: hover) and (pointer: fine) {
+  .card__fig:hover img,
+  .name__pic:hover img { filter: grayscale(0) contrast(1) brightness(1); }
 }
-.card { isolation: isolate; }
-/* every section but the name sits in a thin rounded outline, the same grey
-   line and 10px corners as the logo. The box is
-   drawn outside the card, so the layout inside doesn't move, and it replaces
-   the hairline that used to run along the top. */
-.card:not(.card--name) { border-top: 0; }
-.card:not(.card--name)::after {
-  content: "";
-  position: absolute;
-  inset: -34px -40px -40px;
-  z-index: -1;
-  border-radius: 10px;
-  box-shadow: inset 0 0 0 1px #D6D7D3;   /* outline only, the same thin grey line as the logo */
-  pointer-events: none;
-}
+.card__fig figcaption { margin-top: 14px; font-size: 13px; line-height: 1.3; color: var(--ink-soft); }
 
 /* ---- the name, where the page opens ---- */
 /* "Emerson" across the top; "Lo" below with the line beside it */
@@ -688,12 +714,11 @@ html, body { overflow: hidden; height: 100%; }
   color: #6E716C;
   text-shadow: 0 0 18px rgba(110,113,108,.45);
 }
-/* the landing: the name, then the portrait. The portrait is as tall as both
-   lines of the name and centred on them, a little apart from the name; it
-   fades into the fog on every edge, most toward the name and at its foot. Sized so it all fits
-   a laptop screen when the page opens. */
-.card--name { grid-template-columns: auto 1fr 340px; }
-.name__word { position: relative; z-index: 1; }   /* the name stays over the portrait's fog */
+/* the landing: the name, then the framed portrait, as tall as both lines of
+   the name and centred on them. Sized so it all fits a laptop screen when the
+   page opens. */
+.card--name { grid-template-columns: auto 1fr 312px; }
+.name__word { position: relative; z-index: 1; }
 .name__word:first-child { grid-column: 1 / 3; grid-row: 2; width: max-content; }   /* full width, so its gradient fill reaches the last letter */
 .name__word:last-child { grid-column: 1; grid-row: 3; }
 .card--name .name__tag { grid-column: 2; grid-row: 3; }
@@ -707,21 +732,12 @@ html, body { overflow: hidden; height: 100%; }
   letter-spacing: .04em;
   color: #8A8D8A;
 }
-.name__pic { grid-column: 3; grid-row: 2 / span 2; align-self: stretch; position: relative; margin: -50px 0 -50px -20px; }   /* a little space from the name, centred on it, and a bit taller than it */
+.name__pic { grid-column: 3; grid-row: 2 / span 2; align-self: stretch; position: relative; margin: -50px 0; }   /* centred on the name, and a bit taller than it */
 .name__pic img {
   position: absolute;
   inset: 0;
-  width: 100%;
   height: 100%;
-  object-fit: cover;
   object-position: 50% 58%;
-  border-radius: 10px;
-  -webkit-user-drag: none;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 30%, #000 80%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 18%, #000 66%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to right, transparent 0%, #000 30%, #000 80%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 18%, #000 66%, transparent 100%);
-  mask-composite: intersect;
 }
 .name__tag {
   margin: 0;
@@ -774,8 +790,6 @@ html, body { overflow: hidden; height: 100%; }
   margin-bottom: 18px;
   -webkit-user-drag: none;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(to bottom, #000 52%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 52%, transparent 100%);
 }
 .found__title {
   font-family: "Inter Medium", var(--sans);
@@ -788,72 +802,32 @@ html, body { overflow: hidden; height: 100%; }
 .found__sub { margin-top: 4px; font-size: 14px; color: #8A8D8A; }
 .found__date { margin-top: 8px; font-size: 13px; color: #A2A5A1; }
 a.found__item:hover .found__title { text-decoration: underline; text-decoration-color: #C9CBC7; text-underline-offset: 3px; }
-.card__fig figcaption { margin-top: 16px; font-size: 14px; color: var(--ink-soft); }
 
-/* ---- Traveling: three photos in a row; Things I love: a photo under the list ---- */
-/* Most likely listening to: the Spotify card, uncropped, with the same fog as
-   the Things I love tiles, melting toward its top and left edges (the foot
-   stays clear so the minutes line reads) */
-.card--music .card__fig img {
-  border-radius: 12px;
-  -webkit-mask-image: linear-gradient(to top, #000 76%, transparent 100%), linear-gradient(to left, #000 70%, transparent 100%);
-  mask-image: linear-gradient(to top, #000 76%, transparent 100%), linear-gradient(to left, #000 70%, transparent 100%);
-}
 /* Traveling: where I've been and where I want to go, beside the photos */
 .trips__group + .trips__group { margin-top: 28px; }
 .trips__label { margin: 0 0 8px; font-size: 13px; color: #9A9D99; }
 .trips__list { margin: 0; padding: 0; list-style: none; font-size: 15px; line-height: 1.6; color: var(--ink); }
 .trips__list--next { color: var(--ink-soft); }
 /* one tall photo on the left; two stacked on the right, together as tall as it */
-.travel { display: grid; grid-template-columns: 327px 285px; gap: 32px; }   /* on desktop the photos start level with the "Circumnavigate" eyebrow */
-.travel__main { grid-row: span 2; position: relative; }
-.travel__main img { position: absolute; top: 0; left: 0; height: 100%; }
-.travel .card__fig { position: relative; }
-/* Things I love: captions sit inside each photo, bottom left, all in the same colour */
-.love .card__fig figcaption {
-  position: absolute; left: 16px; right: auto; bottom: 14px; margin: 0; padding: 0;
-  font-size: 13px; color: var(--ink);
-  background: none; text-shadow: 0 0 2px #fff, 0 0 6px #fff, 0 0 12px rgba(255,255,255,.9);   /* a white glow keeps the dark text readable on the darker photos */
-}
-/* fog: every photo fades at its foot; the stacked pair also at the right edge, the tall one at the left */
-.travel .card__fig { --fog-side: to right; }
-.travel .card__fig img {
-  -webkit-mask-image: linear-gradient(to bottom, #000 76%, transparent 100%), linear-gradient(to right, #000 70%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 76%, transparent 100%), linear-gradient(to right, #000 70%, transparent 100%);
-}
-/* the tall one's left fog runs on a slant: deep toward the bottom left, light at the top left */
-.travel .travel__main img {
-  -webkit-mask-image: linear-gradient(to bottom, #000 76%, transparent 100%), linear-gradient(to top right, transparent 0%, #000 42%);
-  mask-image: linear-gradient(to bottom, #000 76%, transparent 100%), linear-gradient(to top right, transparent 0%, #000 42%);
-}
-.card__fig--love img {
-  -webkit-mask-image: linear-gradient(to bottom, #000 52%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 52%, transparent 100%);
-}
-/* Things I love: a bento grid, wide enough to sit under the name. Snowboarding
-   runs tall on the left; oysters and paintings sit side by side at the top
-   right, with basketball spanning beneath them. Captions sit bottom left. */
+.travel { display: grid; grid-template-columns: 1fr 268px; gap: 26px 32px; }
+.travel__main { grid-row: span 2; }
+/* a picture that fills its cell, with its caption under it */
+.travel__main,
+.love .card__fig { display: flex; flex-direction: column; min-height: 0; }
+.travel__main img,
+.love .card__fig img { flex: 1 1 0; min-height: 0; aspect-ratio: auto; }
+/* Things I love: hung salon style. Snowboarding tall on the left; oysters and
+   paintings side by side at the top right, basketball wide beneath them. */
 .love {
   display: grid;
-  width: 869px;
-  grid-template-columns: 379px 235px 235px;   /* the first column is 3:4 with the grid's height, so the whole snowboard photo shows */
-  grid-template-rows: 248px 247px;
-  gap: 10px;
+  grid-template-columns: 372px 1fr 1fr;
+  grid-template-rows: 270px 270px;
+  gap: 26px 30px;
 }
-.love .card__fig { position: relative; margin: 0; overflow: hidden; border-radius: 12px; }
-.love [data-tile="snow"]  { grid-column: 1; grid-row: 1 / 3; --fog-a: to top;    --fog-b: to left; }
-.love [data-tile="oyster"]{ grid-column: 2; grid-row: 1;     --fog-a: to top;    --fog-b: to right; }
-.love [data-tile="paint"] { grid-column: 3; grid-row: 1;     --fog-a: to top;    --fog-b: to right; }
-.love [data-tile="ball"]  { grid-column: 2 / 4; grid-row: 2; --fog-a: to bottom; --fog-b: to left; }
-.love .card__fig img {
-  width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; border-radius: 0;
-  /* the same fog as the travel photos, but each tile melts toward its own
-     pair of outer edges, so the mist wraps the whole grid */
-  -webkit-mask-image: linear-gradient(var(--fog-a), #000 76%, transparent 100%), linear-gradient(var(--fog-b), #000 70%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(var(--fog-a), #000 76%, transparent 100%), linear-gradient(var(--fog-b), #000 70%, transparent 100%);
-  mask-composite: intersect;
-}
+.love [data-tile="snow"]   { grid-column: 1; grid-row: 1 / 3; }
+.love [data-tile="oyster"] { grid-column: 2; grid-row: 1; }
+.love [data-tile="paint"]  { grid-column: 3; grid-row: 1; }
+.love [data-tile="ball"]   { grid-column: 2 / 4; grid-row: 2; }
 .love [data-tile="ball"] img { object-position: 50% 62%; }
 /* a quiet hint at the foot of the canvas, gone after the first drag */
 .canvas__hint {
@@ -883,7 +857,7 @@ a.found__item:hover .found__title { text-decoration: underline; text-decoration-
 /* the landing is all that shows when the page opens: the other sections
    wait out of sight (and, on very large screens where the clear zone around
    the name isn't enough, invisible) until the first drag, scroll or key,
-   then fade in out of the fog */
+   then fade in */
 .canvas .card:not(.card--name) { transition: opacity .9s ease; }
 .canvas:not(.has-moved) .card:not(.card--name) { opacity: 0; }
 
@@ -973,11 +947,22 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
        centred on the card marked data-home. Card types:
        card--side (picture right), card--side card--flip (picture left),
        card--stack (picture on top). --ar sets a picture's crop (width / height). -->
+  <div class="canvas__grid" aria-hidden="true"></div>
+  <!-- faint lilies falling behind the wall of sections (see LILIES in the CSS) -->
+  <div class="lilies" aria-hidden="true">
+    <span class="lily" style="--x:5%;--s:84px;--o:0.34;--t:34s;--sw:6.4s;--d:-8s;--rest:18vh;--rot:-18deg"><img src="images/lily/lily-front.webp" alt="" decoding="async"></span>
+    <span class="lily" style="--x:19%;--s:112px;--o:0.38;--t:42s;--sw:7.6s;--d:-29s;--rest:66vh;--rot:12deg"><img src="images/lily/lily-side.webp" alt="" decoding="async"></span>
+    <span class="lily" style="--x:35%;--s:68px;--o:0.3;--t:31s;--sw:5.8s;--d:-17s;--rest:38vh;--rot:26deg"><img src="images/lily/lily-front.webp" alt="" decoding="async"></span>
+    <span class="lily" style="--x:50%;--s:98px;--o:0.36;--t:38s;--sw:7s;--d:-3s;--rest:10vh;--rot:-8deg"><img src="images/lily/lily-side.webp" alt="" decoding="async"></span>
+    <span class="lily" style="--x:65%;--s:124px;--o:0.38;--t:45s;--sw:8.2s;--d:-35s;--rest:74vh;--rot:-22deg"><img src="images/lily/lily-front.webp" alt="" decoding="async"></span>
+    <span class="lily" style="--x:80%;--s:76px;--o:0.32;--t:33s;--sw:6s;--d:-13s;--rest:46vh;--rot:18deg"><img src="images/lily/lily-side.webp" alt="" decoding="async"></span>
+    <span class="lily" style="--x:92%;--s:92px;--o:0.34;--t:37s;--sw:6.8s;--d:-24s;--rest:26vh;--rot:-10deg"><img src="images/lily/lily-front.webp" alt="" decoding="async"></span>
+  </div>
   <div class="world">
     <div class="tile">
 
       <!-- the name, where the page opens, with a line beside "Lo" -->
-      <div class="card card--name" data-home style="--x:1150;--y:800;--w:1120">
+      <div class="card card--name" data-home style="--x:1284;--y:930;--w:1092">
         <p class="name__hello"><span lang="ja">こんにちは</span>，<span lang="zh">我叫</span></p>
         <h1 class="name"><span class="name__word">Emerson</span> <span class="name__word">Lo</span></h1>
         <p class="name__tag">Currently designing at &hellip; with a love for storytelling and user-centric visual crafts.</p>
@@ -985,10 +970,10 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
       </div>
 
       <!-- info: a short introduction -->
-      <article class="card card--side card--flip card--info" style="--x:0;--y:793;--w:920">
+      <article class="card card--side card--flip card--info" style="--x:0;--y:910;--w:920">
         <div class="card__body">
           <div class="card__text">
-            <p class="card__eyebrow">Info</p>
+            <h2 class="card__room">Info</h2>
             <p class="card__lede">I&rsquo;m a product designer<br>based in <span class="card__place">Los Angeles, California</span>.</p>
             <p class="card__copy">My interest in design and craft started early. Growing up, I took classes in ceramics, silkscreen printing, photography and video editing at ArtCenter College of Design and the Armory Center for the Arts in Pasadena. That&rsquo;s where I first began exploring art, and where I fell in love with making things by hand.</p>
             <p class="card__copy">At UC Davis, I kept following that pull toward creativity and design, and found something new alongside it: a fascination with how people think, perceive and interact with elements around them, especially in digital spaces. As technology keeps evolving, I want to build intuitive products that are both functional and beautiful, that improve people&rsquo;s lives, and that make the time we spend with screens feel more humane.</p>
@@ -998,11 +983,11 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
       </article>
 
       <!-- education -->
-      <article class="card card--side card--edu" style="--x:100;--y:103;--w:840">
+      <article class="card card--side card--edu" style="--x:60;--y:130;--w:840">
         <div class="card__body">
           <div class="card__text">
-            <p class="card__eyebrow">Education</p>
-            <h2 class="card__title card__title--nowrap">University of California, Davis</h2>
+            <h2 class="card__room">Education</h2>
+            <h3 class="card__title card__title--nowrap">University of California, Davis</h3>
             <p class="card__sub">College of Letters and Science</p>
             <p class="card__date">2022 &ndash; 2026</p>
             <p class="card__copy">Bachelor of Science in Computational Cognitive Science</p>
@@ -1012,8 +997,8 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
       </article>
 
       <!-- things I love to do: a collage of photos -->
-      <article class="card card--text" style="--x:1446;--y:1430;--w:869">
-        <p class="card__eyebrow">Things I love to do</p>
+      <article class="card card--text" style="--x:1520;--y:1700;--w:869">
+        <h2 class="card__room">Things I love to do</h2>
         <div class="love">
           <figure class="card__fig card__fig--love" data-tile="snow"><img src="images/about/love-snowboard.jpg" width="1050" height="1400" alt="Me sitting in the snow strapped into a snowboard" loading="lazy" decoding="async"><figcaption>Snowboarding</figcaption></figure>
           <figure class="card__fig card__fig--love" data-tile="oyster"><img src="images/about/love-oysters.jpg" width="1238" height="1400" alt="Two raw oysters on a metal tray, each with a pair of toothpicks" loading="lazy" decoding="async"><figcaption>Eating oysters</figcaption></figure>
@@ -1023,14 +1008,14 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
       </article>
 
       <!-- music: most streamed artist -->
-      <article class="card card--music" style="--x:2122;--y:34;--w:300">
-        <p class="card__eyebrow">Most Likely Listening to&hellip;</p>
+      <article class="card card--music" style="--x:2250;--y:20;--w:300">
+        <h2 class="card__room">Most Likely Listening to&hellip;</h2>
         <figure class="card__fig"><img src="images/about/music-yeat.jpg" width="641" height="1000" style="--ar:641/1000" alt="Spotify card: my all-time most streamed artist is Yeat, with 22,786 minutes listened" loading="lazy" decoding="async"></figure>
       </article>
 
       <!-- design foundations: the projects that shaped how I design -->
-      <article class="card card--found" style="--x:150;--y:1576;--w:960">
-        <p class="card__eyebrow">Design Philosophy</p>
+      <article class="card card--found" style="--x:120;--y:1810;--w:960">
+        <h2 class="card__room">Design Philosophy</h2>
         <div class="found">
           <div class="found__item">
             <h3 class="found__title">Cultivated Intuition</h3>
@@ -1044,10 +1029,10 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
       </article>
 
       <!-- traveling: three photos in a row -->
-      <article class="card card--travel" style="--x:1119;--y:17;--w:824">
+      <article class="card card--travel" style="--x:1180;--y:0;--w:824">
+        <h2 class="card__room">Circumnavigate</h2>
         <div class="card__split">
         <div class="trips">
-          <p class="card__eyebrow">Circumnavigate</p>
           <div class="trips__group">
             <p class="trips__label">Bucket list</p>
             <ul class="trips__list trips__list--next">
@@ -1063,9 +1048,9 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
           </div>
         </div>
         <div class="travel">
-          <figure class="card__fig travel__main"><img src="images/about/travel-greece.jpg" width="1050" height="1400" alt="Me standing on the rocks in front of the Parthenon" loading="lazy" decoding="async"></figure>
-          <figure class="card__fig"><img src="images/about/travel-shibuya.jpg" width="1050" height="1400" alt="Crowds and neon billboards at the Shibuya crossing at night" style="--ar:8/7" loading="lazy" decoding="async"></figure>
-          <figure class="card__fig"><img src="images/about/travel-jeronimo.jpg" width="1050" height="1400" alt="The carved stone cloister of the Jer&oacute;nimos Monastery" style="--ar:8/7" loading="lazy" decoding="async"></figure>
+          <figure class="card__fig travel__main"><img src="images/about/travel-greece.jpg" width="1050" height="1400" alt="Me standing on the rocks in front of the Parthenon" loading="lazy" decoding="async"><figcaption>Parthenon, Athens</figcaption></figure>
+          <figure class="card__fig"><img src="images/about/travel-shibuya.jpg" width="1050" height="1400" alt="Crowds and neon billboards at the Shibuya crossing at night" style="--ar:8/7" loading="lazy" decoding="async"><figcaption>Shibuya, Tokyo</figcaption></figure>
+          <figure class="card__fig"><img src="images/about/travel-jeronimo.jpg" width="1050" height="1400" alt="The carved stone cloister of the Jer&oacute;nimos Monastery" style="--ar:8/7" loading="lazy" decoding="async"><figcaption>Jer&oacute;nimos Monastery, Lisbon</figcaption></figure>
         </div>
         </div>
       </article>
@@ -1155,7 +1140,7 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
     function flip() { location.reload(); }
     if (phone.addEventListener) phone.addEventListener('change', flip); else if (phone.addListener) phone.addListener(flip);
     if (phone.matches) return;
-    var W = 2500, H = 2166;   /* three rows around the name; neighbours sit 180–370px apart, across the wrap too */
+    var W = 2740, H = 2640;   /* three rows around the name; neighbours sit 245–500px apart, across the wrap too */
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     /* the feel (matched to Emmi Wu's playground): the view eases toward where
@@ -1209,7 +1194,11 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
     var vw = canvas.clientWidth, vh = canvas.clientHeight;
     function mod(a, n) { return ((a % n) + n) % n; }
 
+    var grid = canvas.querySelector('.canvas__grid');
+    var CELL = grid ? parseFloat(getComputedStyle(grid).getPropertyValue('--cell')) || 80 : 0;
+
     function draw() {
+      if (grid) grid.style.transform = 'translate3d(' + mod(cur.x, CELL).toFixed(2) + 'px,' + mod(cur.y, CELL).toFixed(2) + 'px,0)';
       cards.forEach(function (c) {
         var ox = LAG * vel.x * c.e + (mouse.x - .5) * c.w * PARALLAX;
         var oy = LAG * vel.y * c.e + (mouse.y - .5) * c.h * PARALLAX;

@@ -894,7 +894,7 @@ a, button, .nv, .tile, [role="button"],
   z-index: 1;
   padding-top: 26px;
 }
-.foot__label { margin: 0 0 22px; }
+.foot__label { margin: 0 0 52px; }
 /* STATIC (used when LOOP is false in the script): the row fills the footer, first item on the left margin and the
    last picture ending on the right margin. The type and pictures scale with the window
    width (see .foot__title and .foot__thumb), so all four always fit on one line. */
@@ -924,7 +924,7 @@ a, button, .nv, .tile, [role="button"],
    one list's width, so the restart is invisible. Transform only, so it runs on the
    compositor like the hero's carousel. */
 .foot__strip--loop {
-  margin: 0 calc(-1 * clamp(24px, calc(3.4 * var(--vw)), 56px)) 0 0;   /* runs to the window's right edge */
+  margin: 0;   /* centred: it starts and ends on the same margins as the line above it */
   overflow: hidden;
   -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 36px, #000 calc(100% - 36px), transparent 100%);
           mask-image: linear-gradient(90deg, transparent 0, #000 36px, #000 calc(100% - 36px), transparent 100%);
@@ -966,13 +966,57 @@ html:not(.foot-live) .foot__track { animation-play-state: paused; }
 .foot__thumb:has(img) { border-radius: 0; box-shadow: inset 0 0 0 1px #D6D7D3; }   /* a thin square frame, drawn inside the box so the row keeps its spacing */
 .foot__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-/* the closing rule, with the name on the left and the year on the right */
+/* FOOTER MEADOW: the hero's grass along the bottom of the page, behind the name
+   and the year, with lilies drifting down into it. The grass is the hero's two
+   drawings (images/sword/grass-*.webp), each .foot__tuft placed by its left
+   edge (--x) and width (--w); their ends fade out and overlap, so they read
+   as one field. The lilies are the hero's .lily, falling the height of the
+   footer. It all moves only while the footer is uncovered (.foot-live). */
+.foot__meadow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+.foot__tuft {
+  position: absolute;
+  left: var(--x);
+  bottom: 0;
+  width: var(--w);
+  transform: scaleY(.68);   /* the grass's height: 1 is the drawing's own proportions */
+  transform-origin: 50% 100%;
+}
+.foot__tuft img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform-origin: 50% 96%;
+  animation: wind-grass 6.4s ease-in-out var(--d, 0s) infinite;
+  will-change: transform;
+}
+/* both ends of a tuft fade, and the next one starts inside that fade */
+.foot__tuft--left img  { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 74%, transparent 90%); mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 74%, transparent 90%); }
+.foot__tuft--right img { -webkit-mask-image: linear-gradient(90deg, transparent 11%, #000 27%, #000 88%, transparent 100%); mask-image: linear-gradient(90deg, transparent 11%, #000 27%, #000 88%, transparent 100%); }
+.foot__meadow .lily { animation-name: foot-lily-fall; }
+@keyframes foot-lily-fall {
+  from { transform: translate3d(0, -130%, 0); }
+  80%  { opacity: var(--o, .5); }
+  to   { transform: translate3d(0, calc(var(--foot-h) - 10px), 0); opacity: 0; }   /* fades as it settles into the grass */
+}
+html:not(.foot-live) .foot__meadow img,
+html:not(.foot-live) .foot__meadow .lily { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .foot__meadow img, .foot__meadow .lily { animation: none; }
+}
+
+/* the closing line: the name on the left and the year on the right */
 .foot__base {
   position: relative;
   z-index: 1;
-  margin-top: clamp(48px, calc(4.6 * var(--vw)), 68px);
+  margin-top: calc(clamp(90px, calc(8.4 * var(--vw)), 165px) - 30px);   /* room for the grass to stand under the Exploration row */
   padding-top: 22px;
-  border-top: 1px solid var(--hair);
   display: flex;
   justify-content: space-between;
   /* set like the nav's project names (Pikspot, Bitewise) */
@@ -981,6 +1025,7 @@ html:not(.foot-live) .foot__track { animation-play-state: paused; }
   font-weight: 500;
   color: var(--ink-soft);
 }
+.foot__base span { text-shadow: 0 0 6px #fff, 0 0 6px #fff, 0 0 12px #fff, 0 0 12px #fff; }   /* a white glow keeps the names clear of the grass, like the headline */
 
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1; transform: none; transition: none; }
@@ -1907,6 +1952,22 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
     </figure>
   </div>
   -->
+
+  <!-- the grass and the falling lilies (see FOOTER MEADOW in the CSS) -->
+  <div class="foot__meadow" aria-hidden="true">
+    <span class="lily" style="--x:5%;--s:58px;--o:0.62;--t:13s;--sw:5.2s;--d:-4s;--rest:150px;--rot:-18deg"><img src="images/lily/lily-front.webp" alt="" decoding="async"></span>
+    <span class="lily" style="--x:19%;--s:78px;--o:0.7;--t:16s;--sw:6.2s;--d:-12s;--rest:60px;--rot:12deg"><img src="images/lily/lily-side.webp" alt="" decoding="async"></span>
+    <span class="lily" style="--x:34%;--s:50px;--o:0.56;--t:12s;--sw:4.6s;--d:-8s;--rest:190px;--rot:24deg"><img src="images/lily/lily-front.webp" alt="" decoding="async"></span>
+    <span class="lily" style="--x:48%;--s:70px;--o:0.66;--t:15s;--sw:5.8s;--d:-2s;--rest:100px;--rot:-8deg"><img src="images/lily/lily-side.webp" alt="" decoding="async"></span>
+    <span class="lily" style="--x:62%;--s:84px;--o:0.7;--t:17s;--sw:6.6s;--d:-14s;--rest:40px;--rot:-22deg"><img src="images/lily/lily-front.webp" alt="" decoding="async"></span>
+    <span class="lily" style="--x:77%;--s:54px;--o:0.58;--t:12.5s;--sw:4.8s;--d:-6s;--rest:170px;--rot:18deg"><img src="images/lily/lily-side.webp" alt="" decoding="async"></span>
+    <span class="lily" style="--x:90%;--s:66px;--o:0.64;--t:14.5s;--sw:5.5s;--d:-10s;--rest:80px;--rot:-10deg"><img src="images/lily/lily-front.webp" alt="" decoding="async"></span>
+    <span class="foot__tuft foot__tuft--right" style="--x:-9%;--w:32%;--d:0s"><img src="images/sword/grass-right.webp" alt="" decoding="async"></span>
+    <span class="foot__tuft foot__tuft--left" style="--x:19.2%;--w:31%;--d:-5.9s"><img src="images/sword/grass-left.webp" alt="" decoding="async"></span>
+    <span class="foot__tuft foot__tuft--right" style="--x:39.1%;--w:27%;--d:-5.5s"><img src="images/sword/grass-right.webp" alt="" decoding="async"></span>
+    <span class="foot__tuft foot__tuft--left" style="--x:62.9%;--w:28%;--d:-5.1s"><img src="images/sword/grass-left.webp" alt="" decoding="async"></span>
+    <span class="foot__tuft foot__tuft--right" style="--x:80.3%;--w:30%;--d:-4.7s"><img src="images/sword/grass-right.webp" alt="" decoding="async"></span>
+  </div>
 
   <!-- Explorations: side projects, each a title with a small picture beside it.
        The pictures are placeholders for now: to add one, put an <img> inside its

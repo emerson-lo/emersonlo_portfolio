@@ -176,7 +176,10 @@ html.has-sheet, html.has-sheet body { overflow: hidden; }
 .work { padding-left: var(--m-gutter); padding-right: var(--m-gutter); }
 .work__head { padding-left: 0; padding-right: 0; }
 .foot { padding-left: var(--m-gutter); padding-right: var(--m-gutter); }
-.foot__strip--loop { margin-right: calc(-1 * var(--m-gutter)); }
+/* the footer's grass: larger tufts, so fewer of them, and fewer lilies */
+.foot__tuft { width: calc(var(--w) * 2); left: calc(var(--x) * 2); }
+.foot__tuft:nth-last-child(-n+2) { display: none; }
+.foot__meadow .lily:nth-child(3n) { display: none; }
 .hero--sign { padding-top: calc(var(--bar-h) + 40px); padding-left: var(--m-gutter); }
 .rows { padding-right: var(--m-gutter); }
 .grid { gap: 36px; }   /* the same space as between cards within a column */
@@ -198,12 +201,23 @@ html:has(.canvas), html:has(.canvas) body { overflow-x: hidden; overflow-y: visi
   -webkit-user-select: auto;
   padding: calc(var(--bar-h) + 36px) var(--m-gutter) 64px;
   background: var(--paper, #FFFFFF);
-  overflow-x: clip;             /* the fog behind each section reaches past the edges */
+  overflow-x: clip;
 }
 .canvas .world,
 .canvas .tile { position: static; }
-.canvas .tile { display: flex; flex-direction: column; gap: 64px; }
+.canvas .tile { display: flex; flex-direction: column; gap: 84px; }
 .canvas__hint { display: none; }
+.canvas__grid { display: none; }   /* on phones the grid is painted on the page itself, so it scrolls with it */
+.canvas {
+  background-image:
+    linear-gradient(to right, #ECEDEA 1px, transparent 1px),
+    linear-gradient(to bottom, #ECEDEA 1px, transparent 1px);
+  background-size: 50px 50px;
+  background-position: center top;
+}
+.canvas .lilies { position: fixed; z-index: 0; }   /* they fall down the screen, behind the scrolling sections */
+.canvas .world { position: relative; z-index: 1; }
+.canvas .lily:nth-child(even) { display: none; }
 .canvas:not(.has-moved) .card:not(.card--name) { opacity: 1; }   /* the desktop waits for a first drag; a list has nothing to wait for */
 
 .canvas .card {
@@ -213,9 +227,6 @@ html:has(.canvas), html:has(.canvas) body { overflow-x: hidden; overflow-y: visi
   transform: none !important;
   will-change: auto;
 }
-.canvas .card::before { inset: -40px -60px; }
-.canvas .card:not(.card--name) { padding: 24px 20px 28px; }   /* room inside the outline */
-.canvas .card:not(.card--name)::after { inset: 0; }   /* the outline hugs the card, so it never runs off a phone screen */
 
 /* reading order: name, info, education, travel, things I love, music, philosophy */
 .canvas .card--name   { order: 0; }
@@ -241,7 +252,8 @@ html:has(.canvas), html:has(.canvas) body { overflow-x: hidden; overflow-y: visi
 .canvas .card--edu .card__body,
 .canvas .card__split { display: flex; flex-direction: column; gap: 24px; }
 .canvas .card--flip .card__fig { order: 0; }
-.canvas .card__eyebrow { margin-bottom: 22px; }
+.canvas .card__room { margin-bottom: 22px; font-size: 36px; }
+.canvas .card__fig img, .canvas .name__pic img { --mat: 10px; }
 .canvas .card__title, .canvas .card__sub { font-size: 24px; }
 .canvas .card__title--nowrap { white-space: normal; }
 .canvas .card__lede { font-size: 21px; }
@@ -254,13 +266,12 @@ html:has(.canvas), html:has(.canvas) body { overflow-x: hidden; overflow-y: visi
 .canvas .card--travel .card__split {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  column-gap: 12px;
-  align-items: start;
+  gap: 22px 14px;
+  align-items: stretch;
 }
 .canvas .card--travel .travel { display: contents; }
 .canvas .card--travel .trips { grid-column: 1; grid-row: 1; }
-.canvas .card--travel .travel__main { grid-column: 2; grid-row: 1; aspect-ratio: 4 / 5; margin-top: 34px; }   /* level with "Bucket list" */
+.canvas .card--travel .travel__main { grid-column: 2; grid-row: 1; margin: 0; }
 .canvas .card--travel .travel > .card__fig:nth-child(2) { grid-column: 1; grid-row: 2; }
 .canvas .card--travel .travel > .card__fig:nth-child(3) { grid-column: 2; grid-row: 2; }
 
@@ -271,12 +282,17 @@ html:has(.canvas), html:has(.canvas) body { overflow-x: hidden; overflow-y: visi
   width: auto;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: auto;
-  gap: 8px;
+  gap: 22px 14px;
 }
-.canvas .love [data-tile="snow"]   { grid-column: 1 / -1; grid-row: 1; aspect-ratio: 4 / 5; }
-.canvas .love [data-tile="oyster"] { grid-column: 1; grid-row: 2; aspect-ratio: 3 / 4; }
-.canvas .love [data-tile="paint"]  { grid-column: 2; grid-row: 2; aspect-ratio: 3 / 4; }
-.canvas .love [data-tile="ball"]   { grid-column: 1 / -1; grid-row: 3; aspect-ratio: 4 / 3; }
+.canvas .love .card__fig img { flex: none; }
+.canvas .love [data-tile="snow"]   { grid-column: 1 / -1; grid-row: 1; }
+.canvas .love [data-tile="snow"] img   { aspect-ratio: 4 / 5; }
+.canvas .love [data-tile="oyster"] { grid-column: 1; grid-row: 2; }
+.canvas .love [data-tile="oyster"] img,
+.canvas .love [data-tile="paint"] img  { aspect-ratio: 3 / 4; }
+.canvas .love [data-tile="paint"]  { grid-column: 2; grid-row: 2; }
+.canvas .love [data-tile="ball"]   { grid-column: 1 / -1; grid-row: 3; }
+.canvas .love [data-tile="ball"] img   { aspect-ratio: 4 / 3; }
 
 .canvas .card--music .card__fig { max-width: 260px; margin: 0 auto; }   /* centred under its heading */
 
