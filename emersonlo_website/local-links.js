@@ -7,7 +7,7 @@
   var h = location.hostname;
   var local = location.protocol === 'file:' || h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || /^192\.168\./.test(h);
   if (!local) return;
-  var PAGES = /^(about|pikspot|hackdavis|jvmc)([?#].*)?$/;
+  var PAGES = /^(about|fun|pikspot|hackdavis|jvmc)([?#].*)?$/;
   function fix(a) {
     var href = a.getAttribute('href');
     if (!href) return;

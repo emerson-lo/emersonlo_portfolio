@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>About Emerson Lo</title>
-<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="images/favicon.png" type="image/png" sizes="180x180">
+<link rel="icon" href="images/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="images/favicon-48.png" type="image/png" sizes="48x48">
+<link rel="icon" href="images/favicon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="images/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -77,8 +78,8 @@ body {
 
 /* the logo tile grows and moves onto the shared left edge */
 .nav--open .nav__mark {
-  width: 76px;
-  height: 56px;
+  width: 100px;
+  height: 86px;
   margin-left: 28px;          /* on the same left edge as the links below */
 }
 
@@ -250,8 +251,9 @@ body {
   flex: none;
   width: 40px;
   height: 32px;
-  border-radius: 6px;
-  background: #EDEDEB;
+  border-radius: 10px;
+  background: none;
+  box-shadow: inset 0 0 0 1px #D6D7D3;   /* outline only: the Exploration pictures' thin grey line, with rounded corners */
   text-decoration: none;
   transition: width .3s cubic-bezier(.22,1,.36,1),
               height .3s cubic-bezier(.22,1,.36,1),
@@ -259,10 +261,10 @@ body {
               box-shadow .3s ease   /* height and margin move together, so the rows below never shift */;
 }
 
-.nav__mark img { display: block; width: 74%; height: auto; }
+.nav__mark img { display: block; width: 72%; height: auto; }   /* the cat: narrower than the old mark, as it is nearly square, so it stays inside the tile */
 
 /* hover: a soft blurred glow around the tile */
-.nav__mark:hover { box-shadow: 0 0 16px rgba(20,22,20,.16); }
+.nav__mark:hover { box-shadow: inset 0 0 0 1px #D6D7D3, 0 0 16px rgba(20,22,20,.16); }
 
 /* the icon column keeps a fixed width matching --nav-w, so nothing
    shifts sideways when the rail widens — only the labels arrive */
@@ -396,7 +398,7 @@ body {
    are laid out exactly as when open; the labels stay in the flow (they
    set each row's height, two-line names included) but are invisible,
    and the icons take their place. */
-.nav:not(.nav--open) .nav__mark { width: 40px; height: 40px; margin-block: 8px; }   /* 40 + 16 = the open tile's 56 */
+.nav:not(.nav--open) .nav__mark { width: 40px; height: 40px; margin-block: 23px; }   /* 40 + 46 = the open tile's 86 */
 
 .nav:not(.nav--open) .nav__group { align-items: flex-start; padding-left: 27px; }   /* centres an 18px icon in the 72px rail */
 
@@ -649,10 +651,19 @@ html, body { overflow: hidden; height: 100%; }
   pointer-events: none;
 }
 .card { isolation: isolate; }
-/* the hairline runs solid from the title's left edge to the far edge of the picture */
-.card:not(.card--name) {
-  border-top: 0;
-  background: linear-gradient(var(--rule), var(--rule)) top / 100% 1px no-repeat;
+/* every section but the name sits in a thin rounded outline, the same grey
+   line and 10px corners as the logo. The box is
+   drawn outside the card, so the layout inside doesn't move, and it replaces
+   the hairline that used to run along the top. */
+.card:not(.card--name) { border-top: 0; }
+.card:not(.card--name)::after {
+  content: "";
+  position: absolute;
+  inset: -34px -40px -40px;
+  z-index: -1;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px #D6D7D3;   /* outline only, the same thin grey line as the logo */
+  pointer-events: none;
 }
 
 /* ---- the name, where the page opens ---- */
@@ -883,7 +894,7 @@ a.found__item:hover .found__title { text-decoration: underline; text-decoration-
 @font-face { font-family: "Inter Medium"; font-weight: 500; font-display: swap; src: url("images/fonts/inter-500-latin.woff2") format("woff2"); }
 .nav__work .nv:not(.nv--hint) .nv__label,
 .nav__contact .nv:not(.nv--hint) .nv__label { font-family: "Inter Medium", var(--sans); font-weight: 500; }
-/* About / Ideas / Resume: Inter Medium like the rest of the nav, drawn a
+/* About / Fun / Resume: Inter Medium like the rest of the nav, drawn a
    little heavier with a hairline stroke (only the 500 weight is loaded) */
 html .nav .nav__links .nv .nv__label {
   font-family: "Inter Medium", var(--sans);
@@ -900,11 +911,11 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
 <body>
 
 <nav class="nav nav--open">
-  <a class="nav__mark" href="./" aria-label="Home"><img src="images/lo-mark.svg" alt=""></a>
+  <a class="nav__mark" href="./" aria-label="Home"><img src="images/lo-mark-cat.webp" alt=""></a>
 
   <div class="nav__group nav__links">
     <a class="nv" href="about" aria-current="page"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.5-5.5 7-5.5s6.2 1.9 7 5.5"/></svg><span class="nv__label">About</span></a>
-    <a class="nv" href="#"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/></svg><span class="nv__label">Ideas</span></a>
+    <a class="nv" href="fun"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/></svg><span class="nv__label">Fun/Ideas</span></a>
     <a class="nv" href="https://drive.google.com/file/d/1cewUHIuIMPKJt1Ek7TpNF7aHNUQYZh5Q/view?usp=sharing" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M6 2.5h8l4 4V21a.5.5 0 01-.5.5h-11A.5.5 0 016 21z"/><path d="M14 2.5V7h4M9 12h6M9 16h6"/></svg><span class="nv__label">Resume</span></a>
   </div>
 
@@ -926,7 +937,7 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
       <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg>
       <span class="nv__label">Website</span>
     </span>
-    <a class="nv" href="./#scaleslab"><span class="nv__chip c-scaleslab"></span><span class="nv__label">Scales Lab Architects</span></a>
+    <a class="nv" href="https://www.scaleslab.com/" target="_blank" rel="noopener"><span class="nv__chip c-scaleslab"></span><span class="nv__label">Scales Lab Architects</span></a>
     <a class="nv" href="hackdavis"><span class="nv__chip c-hackdavis"></span><span class="nv__label">HackDavis</span></a>
     <a class="nv" href="jvmc"><span class="nv__chip c-jvmc"></span><span class="nv__label">Joan Viteri<br class="nv__br"> Memorial Clinic</span></a>
     <a class="nv" href="./#jass"><span class="nv__chip c-jass"></span><span class="nv__label">Japanese American Student Society</span></a>

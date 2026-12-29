@@ -44,6 +44,7 @@
   margin: 0;
   transition: none;
 }
+.nav .nav__mark img { width: 72%; }   /* the phone tile is shorter, so the cat stays this size there */
 
 /* the menu button: three lines; inside the menu it becomes a back arrow */
 .nav .nav__toggle {
@@ -159,6 +160,16 @@ html.has-sheet, html.has-sheet body { overflow: hidden; }
 .page-back { display: none; }
 
 /* ============================================================
+   FUN / IDEAS: the bento clears the bar and keeps the 20px gutter
+   ============================================================ */
+.fun { padding: calc(var(--bar-h) + 36px) var(--m-gutter) 64px; }
+.fun { --gap: 10px; }
+.fun__grid { row-gap: 20px; --offset: 48px; }
+.fun__col { gap: 20px; }
+.fun__item { width: calc((100% - var(--gap)) / 2); }   /* without the script: two across */
+.fun__cap { font-size: 10.5px; letter-spacing: .1em; }
+
+/* ============================================================
    HOME
    ============================================================ */
 /* one 20px gutter for the hero, the work grid and the footer */
@@ -203,6 +214,8 @@ html:has(.canvas), html:has(.canvas) body { overflow-x: hidden; overflow-y: visi
   will-change: auto;
 }
 .canvas .card::before { inset: -40px -60px; }
+.canvas .card:not(.card--name) { padding: 24px 20px 28px; }   /* room inside the outline */
+.canvas .card:not(.card--name)::after { inset: 0; }   /* the outline hugs the card, so it never runs off a phone screen */
 
 /* reading order: name, info, education, travel, things I love, music, philosophy */
 .canvas .card--name   { order: 0; }
