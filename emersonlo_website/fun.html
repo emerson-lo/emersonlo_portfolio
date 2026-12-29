@@ -826,7 +826,7 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
       <figcaption class="fun__cap"><span>01.</span><span>Overlooked</span></figcaption>
       <img src="images/fun/overlooked.webp" width="1904" height="1270" alt="Overlooked: a teal poster of a figure fallen in the corner of a cracked room, with a pale glowing shape reaching across the wall" decoding="async">
     </figure>
-    <figure class="fun__item" data-col="1" data-audio="audio/bibo-no-aozora.mp3" data-cover="audio/bibo-no-aozora-cover.webp" data-track="Bibo No Aozora" data-artist="Ryuichi Sakamoto" data-volume=".42">
+    <figure class="fun__item" data-col="1" data-audio="audio/bibo-no-aozora.mp3" data-cover="audio/bibo-no-aozora-cover.webp" data-track="Bibo No Aozora" data-artist="Ryuichi Sakamoto" data-volume=".25">
       <figcaption class="fun__cap"><span>02.</span><span>Water</span></figcaption>
       <img src="images/fun/water.webp" width="1600" height="1300" alt="Water: Monet’s water lilies cut into blue panels, with glimpses of a watching face and a figure in shadow below" loading="lazy" decoding="async">
     </figure>
@@ -838,7 +838,7 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
       <figcaption class="fun__cap"><span>04.</span><span>Resident Evil Requiem</span></figcaption>
       <img src="images/fun/resident-evil-requiem.webp" width="1590" height="2238" alt="Resident Evil Requiem: a black and white poster of Leon S. Kennedy inside a ring of barbed wire, with “Raccoon City awaits”" loading="lazy" decoding="async">
     </figure>
-    <figure class="fun__item" data-col="3" data-audio="audio/divino.mp3" data-cover="audio/divino-cover.webp" data-track="##DIVINO" data-artist="idkwhyy" data-start="20">
+    <figure class="fun__item" data-col="3" data-audio="audio/divino.mp3" data-cover="audio/divino-cover.webp" data-track="##DIVINO" data-artist="idkwhyy">
       <figcaption class="fun__cap"><span>05.</span><span>Huh?</span></figcaption>
       <img src="images/fun/huh.webp" width="1000" height="1838" alt="Huh?: three shrugging figures on a mountaintop, shown twice, as dotted silhouettes on red and as solid red cut-outs over a black and white photo" loading="lazy" decoding="async">
     </figure>
@@ -850,8 +850,12 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
       <figcaption class="fun__cap"><span>07.</span><span>Mountain</span></figcaption>
       <img src="images/fun/mountain.webp" width="878" height="599" alt="Mountain: a yellow cross-stitched figure leaping across a snowy peak at dusk" loading="lazy" decoding="async">
     </figure>
-    <figure class="fun__item" data-col="3">
-      <figcaption class="fun__cap"><span>08.</span><span>Drifting in Place</span></figcaption>
+    <figure class="fun__item" data-col="3" data-audio="audio/celebrity-deathmatch.mp3" data-cover="audio/celebrity-deathmatch-cover.webp" data-track="Celebrity Deathmatch" data-artist="fakemink">
+      <figcaption class="fun__cap"><span>08.</span><span>Celebrity Deathmatch</span></figcaption>
+      <img src="images/fun/celebrity-deathmatch.webp" width="1200" height="1600" alt="Celebrity Deathmatch: a figure in a black sweater, head bowed, broken into mosaic tiles and halftone over dark crumpled violet" loading="lazy" decoding="async">
+    </figure>
+    <figure class="fun__item" data-col="1" data-audio="audio/i-love-you.mp3" data-cover="audio/i-love-you-cover.webp" data-track="I Love You" data-artist="fineart">
+      <figcaption class="fun__cap"><span>09.</span><span>Drifting in Place</span></figcaption>
       <img src="images/fun/drifting-in-place.webp" width="1064" height="938" alt="Drifting in Place: a figure lying back under a tiled orange haze, with close-ups of a red-rimmed eye" loading="lazy" decoding="async">
     </figure>
   </div>
@@ -968,7 +972,7 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
         artist = np.querySelector('.np__artist'), cur = np.querySelector('.np__cur'),
         dur = np.querySelector('.np__dur'), bar = np.querySelector('.np__bar'),
         fill = np.querySelector('.np__fill'), stop = np.querySelector('.np__stop');
-    var VOLUME = .15, FADE = 400, LINGER = 1500;   /* loudness from 0 to 1; the fade and the card's wait, in ms */
+    var VOLUME = .09, FADE = 400, LINGER = 1500;   /* loudness from 0 to 1; the fade and the card's wait, in ms */
     var audio = null, src = '', raf = 0, tick = 0, last = null, wanted = false, wait = 0, from0 = 0;   /* from0: where the song begins, in seconds (data-start) */
     function fmt(t) { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
     function fadeTo(target, done) {
