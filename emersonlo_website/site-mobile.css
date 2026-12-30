@@ -179,7 +179,6 @@ html.has-sheet, html.has-sheet body { overflow: hidden; }
 /* the footer's grass: larger tufts, so fewer of them, and fewer lilies */
 .foot__tuft { width: calc(var(--w) * 2); left: calc(var(--x) * 2); }
 .foot__tuft:nth-last-child(-n+2) { display: none; }
-.foot__meadow .lily:nth-child(3n) { display: none; }
 .hero--sign { padding-top: calc(var(--bar-h) + 40px); padding-left: var(--m-gutter); }
 .rows { padding-right: var(--m-gutter); }
 .grid { gap: 36px; }   /* the same space as between cards within a column */

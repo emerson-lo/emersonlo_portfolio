@@ -972,11 +972,10 @@ html:not(.foot-live) .foot__track { animation-play-state: paused; }
 .foot__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
 /* FOOTER MEADOW: the hero's grass along the bottom of the page, behind the name
-   and the year, with lilies drifting down into it. The grass is the hero's two
+   and the year. The grass is the hero's two
    drawings (images/sword/grass-*.webp), each .foot__tuft placed by its left
    edge (--x) and width (--w); their ends fade out and overlap, so they read
-   as one field. The lilies are the hero's .lily, falling the height of the
-   footer. It all moves only while the footer is uncovered (.foot-live). */
+   as one field. It moves only while the footer is uncovered (.foot-live). */
 .foot__meadow {
   position: absolute;
   inset: 0;
@@ -1004,16 +1003,9 @@ html:not(.foot-live) .foot__track { animation-play-state: paused; }
 /* both ends of a tuft fade, and the next one starts inside that fade */
 .foot__tuft--left img  { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 74%, transparent 90%); mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 74%, transparent 90%); }
 .foot__tuft--right img { -webkit-mask-image: linear-gradient(90deg, transparent 11%, #000 27%, #000 88%, transparent 100%); mask-image: linear-gradient(90deg, transparent 11%, #000 27%, #000 88%, transparent 100%); }
-.foot__meadow .lily { animation-name: foot-lily-fall; }
-@keyframes foot-lily-fall {
-  from { transform: translate3d(0, -130%, 0); }
-  80%  { opacity: var(--o, .5); }
-  to   { transform: translate3d(0, calc(var(--foot-h) - 10px), 0); opacity: 0; }   /* fades as it settles into the grass */
-}
-html:not(.foot-live) .foot__meadow img,
-html:not(.foot-live) .foot__meadow .lily { animation-play-state: paused; }
+html:not(.foot-live) .foot__meadow img { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
-  .foot__meadow img, .foot__meadow .lily { animation: none; }
+  .foot__meadow img { animation: none; }
 }
 
 /* the closing line: the name on the left and the year on the right */
@@ -1958,15 +1950,8 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
   </div>
   -->
 
-  <!-- the grass and the falling lilies (see FOOTER MEADOW in the CSS) -->
+  <!-- the grass (see FOOTER MEADOW in the CSS) -->
   <div class="foot__meadow" aria-hidden="true">
-    <span class="lily" style="--x:5%;--s:58px;--o:0.62;--t:13s;--sw:5.2s;--d:-4s;--rest:150px;--rot:-18deg"><img src="images/lily/lily-front.webp" alt="" decoding="async"></span>
-    <span class="lily" style="--x:19%;--s:78px;--o:0.7;--t:16s;--sw:6.2s;--d:-12s;--rest:60px;--rot:12deg"><img src="images/lily/lily-side.webp" alt="" decoding="async"></span>
-    <span class="lily" style="--x:34%;--s:50px;--o:0.56;--t:12s;--sw:4.6s;--d:-8s;--rest:190px;--rot:24deg"><img src="images/lily/lily-front.webp" alt="" decoding="async"></span>
-    <span class="lily" style="--x:48%;--s:70px;--o:0.66;--t:15s;--sw:5.8s;--d:-2s;--rest:100px;--rot:-8deg"><img src="images/lily/lily-side.webp" alt="" decoding="async"></span>
-    <span class="lily" style="--x:62%;--s:84px;--o:0.7;--t:17s;--sw:6.6s;--d:-14s;--rest:40px;--rot:-22deg"><img src="images/lily/lily-front.webp" alt="" decoding="async"></span>
-    <span class="lily" style="--x:77%;--s:54px;--o:0.58;--t:12.5s;--sw:4.8s;--d:-6s;--rest:170px;--rot:18deg"><img src="images/lily/lily-side.webp" alt="" decoding="async"></span>
-    <span class="lily" style="--x:90%;--s:66px;--o:0.64;--t:14.5s;--sw:5.5s;--d:-10s;--rest:80px;--rot:-10deg"><img src="images/lily/lily-front.webp" alt="" decoding="async"></span>
     <span class="foot__tuft foot__tuft--right" style="--x:-9%;--w:32%;--d:0s"><img src="images/sword/grass-right.webp" alt="" decoding="async"></span>
     <span class="foot__tuft foot__tuft--left" style="--x:19.2%;--w:31%;--d:-5.9s"><img src="images/sword/grass-left.webp" alt="" decoding="async"></span>
     <span class="foot__tuft foot__tuft--right" style="--x:39.1%;--w:27%;--d:-5.5s"><img src="images/sword/grass-right.webp" alt="" decoding="async"></span>
