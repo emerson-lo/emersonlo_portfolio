@@ -588,7 +588,8 @@ body {
   color: var(--gray);
   transition: color .12s ease;
 }
-.fun__item img {
+.fun__item img,
+.fun__item video {
   display: block;
   width: 100%;
   height: auto;
@@ -850,28 +851,32 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
       <figcaption class="fun__cap"><span>03.</span><span>Project X</span></figcaption>
       <img src="images/fun/project-x.webp" width="1236" height="1216" alt="Project X: a face seen through star-shaped cutouts in purple, above blurred hands covered in flag patterns" loading="lazy" decoding="async">
     </figure>
+    <figure class="fun__item" data-col="2">
+      <figcaption class="fun__cap"><span>04.</span><span>Rocco Jamieson</span></figcaption>
+      <video src="images/fun/rocco-jamieson.mp4" poster="images/fun/rocco-jamieson-poster.jpg" width="960" height="540" muted loop playsinline preload="none" aria-label="Rocco Jamieson: a TouchDesigner edit of his X Games Aspen halfpipe run, with tracking boxes and labels following him through the air"></video>
+    </figure>
     <figure class="fun__item" data-col="2" data-audio="audio/entombed.mp3" data-cover="audio/entombed-cover.webp" data-track="Entombed" data-artist="Deftones">
-      <figcaption class="fun__cap"><span>04.</span><span>Resident Evil Requiem</span></figcaption>
+      <figcaption class="fun__cap"><span>05.</span><span>Resident Evil Requiem</span></figcaption>
       <img src="images/fun/resident-evil-requiem.webp" width="1590" height="2238" alt="Resident Evil Requiem: a black and white poster of Leon S. Kennedy inside a ring of barbed wire, with “Raccoon City awaits”" loading="lazy" decoding="async">
     </figure>
     <figure class="fun__item" data-col="3" data-audio="audio/divino.mp3" data-cover="audio/divino-cover.webp" data-track="##DIVINO" data-artist="idkwhyy">
-      <figcaption class="fun__cap"><span>05.</span><span>Huh?</span></figcaption>
+      <figcaption class="fun__cap"><span>06.</span><span>Huh?</span></figcaption>
       <img src="images/fun/huh.webp" width="1000" height="1838" alt="Huh?: three shrugging figures on a mountaintop, shown twice, as dotted silhouettes on red and as solid red cut-outs over a black and white photo" loading="lazy" decoding="async">
     </figure>
     <figure class="fun__item" data-col="1" data-audio="audio/500-ounces.mp3" data-cover="audio/500-ounces-cover.webp" data-track="$500 Ounces" data-artist="Westside Gunn">
-      <figcaption class="fun__cap"><span>06.</span><span>Faroe Islands</span></figcaption>
+      <figcaption class="fun__cap"><span>07.</span><span>Faroe Islands</span></figcaption>
       <img src="images/fun/faroe-islands.webp" width="1400" height="1468" alt="Faroe Islands: a glowing white figure seated on a stool in a green valley under storm clouds, behind a large see-through embossed letter, with the coordinates 62°00′N, 06°47′W" loading="lazy" decoding="async">
     </figure>
     <figure class="fun__item" data-col="2">
-      <figcaption class="fun__cap"><span>07.</span><span>Mountain</span></figcaption>
+      <figcaption class="fun__cap"><span>08.</span><span>Mountain</span></figcaption>
       <img src="images/fun/mountain.webp" width="878" height="599" alt="Mountain: a yellow cross-stitched figure leaping across a snowy peak at dusk" loading="lazy" decoding="async">
     </figure>
     <figure class="fun__item" data-col="3" data-audio="audio/celebrity-deathmatch.mp3" data-cover="audio/celebrity-deathmatch-cover.webp" data-track="Celebrity Deathmatch" data-artist="fakemink">
-      <figcaption class="fun__cap"><span>08.</span><span>Celebrity Deathmatch</span></figcaption>
+      <figcaption class="fun__cap"><span>09.</span><span>Celebrity Deathmatch</span></figcaption>
       <img src="images/fun/celebrity-deathmatch.webp" width="1200" height="1600" alt="Celebrity Deathmatch: a figure in a black sweater, head bowed, broken into mosaic tiles and halftone over dark crumpled violet" loading="lazy" decoding="async">
     </figure>
     <figure class="fun__item" data-col="1" data-audio="audio/i-love-you.mp3" data-cover="audio/i-love-you-cover.webp" data-track="I Love You" data-artist="fineart">
-      <figcaption class="fun__cap"><span>09.</span><span>Drifting in Place</span></figcaption>
+      <figcaption class="fun__cap"><span>10.</span><span>Drifting in Place</span></figcaption>
       <img src="images/fun/drifting-in-place.webp" width="1064" height="938" alt="Drifting in Place: a figure lying back under a tiled orange haze, with close-ups of a red-rimmed eye" loading="lazy" decoding="async">
     </figure>
   </div>
@@ -1108,7 +1113,7 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
     if (!grid) return;
     var items = Array.prototype.slice.call(grid.querySelectorAll('.fun__item'));
     var ratios = items.map(function (it) {
-      var img = it.querySelector('img');
+      var img = it.querySelector('img, video');
       return (+img.getAttribute('height') || 1) / (+img.getAttribute('width') || 1);
     });
     /* data-col pins a piece to a column (1 to 3) on wide screens, so the pieces
@@ -1157,6 +1162,28 @@ html .nav .nav__links .nv .nv__label:hover { color: #9A9D99; }
     }
     lay();
     window.addEventListener('resize', lay);
+  })();
+</script>
+
+<script>
+  /* fun/ideas: a video piece plays silently on a loop while it is on screen
+     and pauses when it scrolls away; nothing loads until it first comes near.
+     With reduced motion it stays on its poster, with controls to play it. */
+  (function () {
+    var vids = document.querySelectorAll('.fun__item video');
+    if (!vids.length) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+      vids.forEach(function (v) { v.controls = true; });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        var v = e.target;
+        if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+        else v.pause();
+      });
+    }, { rootMargin: '200px 0px' });
+    vids.forEach(function (v) { io.observe(v); });
   })();
 </script>
 
